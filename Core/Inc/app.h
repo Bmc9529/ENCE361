@@ -10,5 +10,4 @@
 
 void app_main(void);
 
-
 #endif /* INC_APP_H_ */
