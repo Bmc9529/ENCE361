@@ -7,37 +7,74 @@
 #include "gpio.h"
 #include "rgb.h"
 #include "buttons.h"
+#include "app.h"
+#include "adc.h"
 
+/* TASK SCHEDULER CODE BEGIN */
+#define TICK_FREQUENCY_HZ 1000
+#define HZ_TO_TICKS(FREQUENCY_HZ) (TICK_FREQUENCY_HZ/FREQUENCY_HZ)
+
+#define BLINKY_TASK_FREQUENCY_HZ 2
+#define BUTTON_TASK_FREQUENCY_HZ 50
+
+#define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
+#define BUTTON_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BUTTON_TASK_FREQUENCY_HZ)
+
+static uint32_t blinkyTaskNextRun = 0;
+static uint32_t buttonTaskNextRun = 0;
+
+void blinky_task_execute(void);
+void button_task_execute(void);
+/* TASK SCHEDULER CODE END */
+
+
+//static uint16_t raw_adc[2];
 
 void app_main(void){
 	rgb_colour_all_on();
 	buttons_init();
+	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
+	buttonTaskNextRun = HAL_GetTick() + BUTTON_TASK_PERIOD_TICKS;
+
 	while (1){
-		buttons_update();
-		HAL_Delay(20);
-//		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+		uint32_t ticks = HAL_GetTick();
+		  if(ticks > blinkyTaskNextRun)
+		  {
+			  blinky_task_execute();
+			  blinkyTaskNextRun += BLINKY_TASK_PERIOD_TICKS;
+		  }
 
-//		if (HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_11)){
-//			HAL_GPIO_WritePin(GPIOF, GPIO_PIN_3, GPIO_PIN_RESET);
-//			HAL_GPIO_WritePin(GPIOD, GPIO_PIN_3, GPIO_PIN_SET);
-//		} else {
-//			HAL_GPIO_WritePin(GPIOF, GPIO_PIN_3, GPIO_PIN_SET);
-//			HAL_GPIO_WritePin(GPIOD, GPIO_PIN_3, GPIO_PIN_RESET);
-//		}
-		if (buttons_checkButton(UP) == PUSHED){
-			rgb_led_toggle(RGB_UP);
-		}
-
-		if (buttons_checkButton(DOWN) == PUSHED){
-			rgb_led_toggle(RGB_DOWN);
-		}
-
-		if (buttons_checkButton(RIGHT) == PUSHED){
-			rgb_led_toggle(RGB_RIGHT);
-		}
-
-		if ((buttons_checkButton(LEFT) == PUSHED)){
-			rgb_led_toggle(RGB_LEFT);
-		}
+		  if (ticks > buttonTaskNextRun)
+		  {
+			  button_task_execute();
+			  buttonTaskNextRun += BUTTON_TASK_PERIOD_TICKS;
+		  }
 	}
 }
+
+
+void blinky_task_execute(void){
+	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+}
+
+
+void button_task_execute(void) {
+	buttons_update();
+	if (buttons_checkButton(UP) == PUSHED){
+		rgb_led_toggle(RGB_UP);
+	}
+
+	if (buttons_checkButton(DOWN) == PUSHED){
+		rgb_led_toggle(RGB_DOWN);
+	}
+
+	if (buttons_checkButton(RIGHT) == PUSHED){
+		rgb_led_toggle(RGB_RIGHT);
+	}
+
+	if ((buttons_checkButton(LEFT) == PUSHED)){
+		rgb_led_toggle(RGB_LEFT);
+	}
+}
+
+
