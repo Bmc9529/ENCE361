@@ -6,15 +6,13 @@
  */
 #include "gpio.h"
 #include "app.h"
-#include "adc.h"
 #include "ld1_blinker.h"
 #include "button_manager.h"
+#include "joystick_manager.h"
 
 /* TASK SCHEDULER CODE BEGIN */
 #define TICK_FREQUENCY_HZ 1000
 #define HZ_TO_TICKS(FREQUENCY_HZ) (TICK_FREQUENCY_HZ/FREQUENCY_HZ)
-
-#define JOYSTICK_TASK_FREQUENCY_HZ 75
 
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
 #define BUTTON_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BUTTON_TASK_FREQUENCY_HZ)
@@ -23,13 +21,8 @@
 static uint32_t blinkyTaskNextRun = 0;
 static uint32_t buttonTaskNextRun = 0;
 static uint32_t joystickTaskNextRun = 0;
-
-
-void joystick_task_execute(void);
 /* TASK SCHEDULER CODE END */
 
-
-static uint16_t raw_adc[2];
 
 void app_main(void){
 	button_task_init();
@@ -55,13 +48,4 @@ void app_main(void){
 		  }
 	}
 }
-
-void joystick_task_execute(void) {
-	HAL_ADC_Start_DMA(&hadc1, (uint32_t*)raw_adc, 2);
-}
-
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
-
-}
-
 
