@@ -6,7 +6,6 @@
  */
 #include "gpio.h"
 
-
 void blinky_task_execute(void){
 	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
 }
