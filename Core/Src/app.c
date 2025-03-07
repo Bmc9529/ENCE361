@@ -9,12 +9,12 @@
 #include "buttons.h"
 #include "app.h"
 #include "adc.h"
+#include "ld1_blinker.h"
 
 /* TASK SCHEDULER CODE BEGIN */
 #define TICK_FREQUENCY_HZ 1000
 #define HZ_TO_TICKS(FREQUENCY_HZ) (TICK_FREQUENCY_HZ/FREQUENCY_HZ)
 
-#define BLINKY_TASK_FREQUENCY_HZ 2
 #define BUTTON_TASK_FREQUENCY_HZ 50
 #define JOYSTICK_TASK_FREQUENCY_HZ 75
 
@@ -27,7 +27,6 @@ static uint32_t buttonTaskNextRun = 0;
 static uint32_t joystickTaskNextRun = 0;
 
 
-void blinky_task_execute(void);
 void button_task_execute(void);
 void joystick_task_execute(void);
 /* TASK SCHEDULER CODE END */
@@ -59,11 +58,6 @@ void app_main(void){
 			  joystickTaskNextRun += JOYSTICK_TASK_PERIOD_TICKS;
 		  }
 	}
-}
-
-
-void blinky_task_execute(void){
-	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
 }
 
 

@@ -1,0 +1,12 @@
+/*
+ * ld1_blinker.c
+ *
+ *  Created on: Mar 7, 2025
+ *      Author: bmc200
+ */
+#include "gpio.h"
+
+
+void blinky_task_execute(void){
+	HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+}
