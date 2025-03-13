@@ -8,8 +8,6 @@
 #ifndef INC_LD1_BLINKER_H_
 #define INC_LD1_BLINKER_H_
 
-#define BLINKY_TASK_FREQUENCY_HZ 2
-
 void blinky_task_execute(void);
 
 

@@ -9,24 +9,34 @@
 #include "ld1_blinker.h"
 #include "button_manager.h"
 #include "joystick_manager.h"
+#include "screen.h"
 
 #define TICK_FREQUENCY_HZ 1000
 #define HZ_TO_TICKS(FREQUENCY_HZ) (TICK_FREQUENCY_HZ/FREQUENCY_HZ)
 
+#define BLINKY_TASK_FREQUENCY_HZ 2
+#define BUTTON_TASK_FREQUENCY_HZ 50
+#define JOYSTICK_TASK_FREQUENCY_HZ 75
+#define SCREEN_TASK_FREQUENCY_HZ 4
+
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
 #define BUTTON_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BUTTON_TASK_FREQUENCY_HZ)
 #define JOYSTICK_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/JOYSTICK_TASK_FREQUENCY_HZ)
+#define SCREEN_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/SCREEN_TASK_FREQUENCY_HZ)
 
 static uint32_t blinkyTaskNextRun = 0;
 static uint32_t buttonTaskNextRun = 0;
 static uint32_t joystickTaskNextRun = 0;
+static uint32_t screenTaskNextRun = 0;
 
-void pacer_tasks_init(){
+void tasks_init(){
 	button_task_init();
+	screen_task_init();
 
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
 	buttonTaskNextRun = HAL_GetTick() + BUTTON_TASK_PERIOD_TICKS;
 	joystickTaskNextRun = HAL_GetTick() + JOYSTICK_TASK_PERIOD_TICKS;
+	screenTaskNextRun = HAL_GetTick() + SCREEN_TASK_PERIOD_TICKS;
 }
 
 void pacer_execute(void){
@@ -44,5 +54,9 @@ void pacer_execute(void){
 	if (ticks > joystickTaskNextRun) {
 		joystick_task_execute();
 		joystickTaskNextRun += JOYSTICK_TASK_PERIOD_TICKS;
+	}
+	if (ticks > screenTaskNextRun) {
+		screen_task_execute();
+		screenTaskNextRun += SCREEN_TASK_PERIOD_TICKS;
 	}
 }

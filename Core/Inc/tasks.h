@@ -5,10 +5,10 @@
  *      Author: bmc200
  */
 
-#ifndef INC_PACER_H_
-#define INC_PACER_H_
+#ifndef INC_TASKS_H_
+#define INC_TASKS_H_
 
-void pacer_tasks_init(void);
+void tasks_init(void);
 void pacer_execute(void);
 
-#endif /* INC_PACER_H_ */
+#endif /* INC_TASKS_H_ */
