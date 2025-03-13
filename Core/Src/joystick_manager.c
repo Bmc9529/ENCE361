@@ -16,3 +16,7 @@ void joystick_task_execute(void) {
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
 
 }
+
+const uint16_t* get_joystick_positions(void) {
+	return raw_adc;
+}
