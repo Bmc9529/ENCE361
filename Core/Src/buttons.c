@@ -18,6 +18,8 @@
 
 #include "buttons.h"
 #include "stm32c0xx_hal.h"
+#include "tim.h"
+
 
 #define NUM_BUT_POLLS 3
 
