@@ -19,19 +19,23 @@ void screen_task_init(void){
 //	ssd1306_WriteString("Hello World!", Font_7x10, White);
 }
 
+static char x_buffer[16] = {};
+static char y_buffer[16] = {};
+
 
 void screen_task_execute(void){
 	const uint16_t* adc_values = get_joystick_positions();
-	char write_buffer[40] = {0};
+//	char write_buffer[40] = {0};
 //	ssd1306_Fill(Black); Super expensive so try to avoid
 	ssd1306_SetCursor(0,0);
-	snprintf(write_buffer, sizeof(write_buffer), "X pos: %4u", adc_values[1]);
-	ssd1306_WriteString(write_buffer, Font_7x10, White);
+	snprintf(x_buffer, sizeof(x_buffer), "X pos: %4u", adc_values[1]);
+	ssd1306_WriteString(x_buffer, Font_7x10, White);
 	ssd1306_SetCursor(0,10);
-	snprintf(write_buffer, sizeof(write_buffer), "Y pos: %4u", adc_values[0]);
-	ssd1306_WriteString(write_buffer, Font_7x10, White);
+	snprintf(y_buffer, sizeof(y_buffer), "Y pos: %4u", adc_values[0]);
+	ssd1306_WriteString(y_buffer, Font_7x10, White);
 	ssd1306_UpdateScreen();
-	HAL_UART_Transmit(&huart2,write_buffer,sizeof(write_buffer),1000);
+	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+	HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
 }
 
 
