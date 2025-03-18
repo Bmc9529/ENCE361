@@ -7,6 +7,7 @@
 #include "gpio.h"
 #include "buttons.h"
 #include "rgb.h"
+#include "usart.h"
 #include "tim.h"
 #include "pwm.h"
 
@@ -15,11 +16,13 @@ void button_task_init(void){
 	buttons_init();
 }
 
+uint8_t usart_toggle = 0;
+
 void button_task_execute(void) {
 
 	buttons_update();
 	if (buttons_checkButton(UP) == PUSHED){
-		uint8_t duty_cycle = pwm_getDutyCycle(&htim2, TIM_CHANNEL_3) + 25;
+		uint8_t duty_cycle = pwm_getDutyCycle(&htim2, TIM_CHANNEL_3) + 10;
 		if (duty_cycle > 100) {
 			duty_cycle = 0;
 		}
@@ -27,7 +30,7 @@ void button_task_execute(void) {
 	}
 
 	if (buttons_checkButton(DOWN) == PUSHED){
-		rgb_led_toggle(RGB_DOWN);
+		usart_toggle = !usart_toggle;
 	}
 
 	if (buttons_checkButton(RIGHT) == PUSHED){
