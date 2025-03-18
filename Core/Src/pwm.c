@@ -23,8 +23,8 @@ void pwm_setDutyCycle(TIM_HandleTypeDef* tim, uint32_t tim_channel, uint8_t duty
 
 uint8_t pwm_getDutyCycle(TIM_HandleTypeDef* tim, uint32_t tim_channel)
 {
-	uint32_t reloadValue = __HAL_TIM_GET_AUTORELOAD(tim);
-	uint32_t compareValue = __HAL_TIM_GET_COMPARE(tim, tim_channel);
+	uint32_t reloadValue = __HAL_TIM_GET_AUTORELOAD(tim); // ARR is period
+	uint32_t compareValue = __HAL_TIM_GET_COMPARE(tim, tim_channel); //CRR is related to duty cycle
 
 	// Protect from division by 0
 	if (reloadValue == 0)
