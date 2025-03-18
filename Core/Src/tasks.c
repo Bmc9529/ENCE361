@@ -10,7 +10,6 @@
 #include "button_manager.h"
 #include "joystick_manager.h"
 #include "screen.h"
-#include "tim.h"
 
 
 #define TICK_FREQUENCY_HZ 1000
@@ -18,8 +17,8 @@
 
 #define BLINKY_TASK_FREQUENCY_HZ 2
 #define BUTTON_TASK_FREQUENCY_HZ 65
-#define JOYSTICK_TASK_FREQUENCY_HZ 75
-#define SCREEN_TASK_FREQUENCY_HZ 4
+#define JOYSTICK_TASK_FREQUENCY_HZ 12
+#define SCREEN_TASK_FREQUENCY_HZ 6
 
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
 #define BUTTON_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BUTTON_TASK_FREQUENCY_HZ)
@@ -34,7 +33,6 @@ static uint32_t screenTaskNextRun = 0;
 void tasks_init(){
 	button_task_init();
 	screen_task_init();
-	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_3);
 
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
 	buttonTaskNextRun = HAL_GetTick() + BUTTON_TASK_PERIOD_TICKS;
