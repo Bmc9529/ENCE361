@@ -7,7 +7,6 @@
 
 #include <stdio.h>
 #include <string.h>
-//#include "gpio.h"
 #include "usart.h"
 #include "joystick_manager.h"
 #include "button_manager.h"
@@ -73,7 +72,7 @@ void screen_task_execute(void){
 
 
 
-	if (usart_toggle){
+	if (get_usart_toggle()){
 		snprintf(x_buffer, sizeof(x_buffer), "X: %4u\r\n", adc_values[1]);
 		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", adc_values[0]);
 		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);

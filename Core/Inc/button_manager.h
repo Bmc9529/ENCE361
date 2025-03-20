@@ -8,10 +8,9 @@
 #ifndef INC_BUTTON_MANAGER_H_
 #define INC_BUTTON_MANAGER_H_
 
-extern uint8_t usart_toggle;
 
 void button_task_init(void);
 void button_task_execute(void);
-
+uint8_t get_usart_toggle(void);
 
 #endif /* INC_BUTTON_MANAGER_H_ */

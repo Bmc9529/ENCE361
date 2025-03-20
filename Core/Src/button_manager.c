@@ -4,7 +4,6 @@
  *  Created on: Mar 7, 2025
  *      Author: bmc200
  */
-#include "gpio.h"
 #include "buttons.h"
 #include "rgb.h"
 #include "usart.h"
@@ -13,10 +12,15 @@
 
 void button_task_init(void){
 	rgb_colour_all_on();
+	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_3);
 	buttons_init();
 }
 
-uint8_t usart_toggle = 0;
+static uint8_t usart_toggle = 0;
+
+uint8_t get_usart_toggle(void){
+	return usart_toggle;
+}
 
 void button_task_execute(void) {
 
