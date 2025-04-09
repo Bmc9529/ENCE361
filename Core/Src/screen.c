@@ -20,8 +20,20 @@ typedef struct {
     uint16_t (*get_value)(void);
 } print_info_t;
 
-static print_info_t steps = {.name="Steps:",.get_value=get_current_steps};
-static print_info_t distance = {.name="Distance:",.get_value=get_current_distance};
+static print_info_t print_info_array[] = {
+		{.name="Steps:",.get_value=get_current_steps},
+		{.name="Distance:",.get_value=get_current_distance}
+};
+
+// Get the length of the array
+static size_t num_elements = sizeof(print_info_array) / sizeof(print_info_array[0]);
+static size_t max_len = 0;
+//for (size_t i = 0; i < num_elements; i++) {
+//	size_t len = strlen(print_info_array[i].name);
+//	if (len > max_len) {
+//		max_len = len;
+//	}
+//}
 
 #define RIGHT_BAND 2255
 #define RIGHT_MIN 480
@@ -48,14 +60,13 @@ void screen_task_execute(void){
 //	char position[6] = "";
 //	uint8_t percentage = 0;
 //	ssd1306_Fill(Black); //Super expensive so try to avoid
-
-	ssd1306_SetCursor(0,0);
-	snprintf(write_buffer, sizeof(write_buffer), "%s %5u\r\n",  steps.name, steps.get_value());
-	ssd1306_WriteString(write_buffer, Font_7x10, White);
-
-	ssd1306_SetCursor(0,10);
-	snprintf(write_buffer, sizeof(write_buffer), "%s %5u\r\n",  distance.name, distance.get_value());
-	ssd1306_WriteString(write_buffer, Font_7x10, White);
+	// Loop through the array and print values
+	for (size_t i = 0; i < num_elements; i++) {
+		ssd1306_SetCursor(0,10*i);
+//		printf("%-*s: %u\n", (int)max_name_len, print_info_array[i].name, print_info_array[i].get_value());
+		snprintf(write_buffer, sizeof(write_buffer), "%s %5u\r\n",  print_info_array[i].name, print_info_array[i].get_value());
+		ssd1306_WriteString(write_buffer, Font_7x10, White);
+	}
 	ssd1306_UpdateScreen();
 
 //	if (adc_values[1] < RIGHT_BAND) {
