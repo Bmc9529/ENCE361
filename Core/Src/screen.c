@@ -15,9 +15,13 @@
 #include "ssd1306_fonts.h"
 
 #define RIGHT_BAND 2255
+#define RIGHT_MIN 480
 #define LEFT_BAND 2400
-#define DOWN_BAND 2235
-#define UP_BAND 2315
+#define LEFT_MAX 4040
+#define DOWN_BAND 2315
+#define DOWN_MAX 4050
+#define UP_BAND 2235
+#define UP_MIN 300
 
 void screen_task_init(void){
 	ssd1306_Init();
@@ -39,11 +43,19 @@ void screen_task_execute(void){
 
 	if (adc_values[1] < RIGHT_BAND) {
 		strcpy(position, "Right");
-		percentage = ((RIGHT_BAND - adc_values[1]) * 100) / RIGHT_BAND;
+		if (adc_values[1] > RIGHT_MIN) {
+			percentage = ((RIGHT_BAND - adc_values[1]) * 100) / (RIGHT_BAND - RIGHT_MIN);
+		} else {
+			percentage = 100;
+		}
 
 	} else if (adc_values[1] > LEFT_BAND) {
 		strcpy(position, "Left");
-		percentage = ((adc_values[1] - LEFT_BAND) * 100) / (4095 - LEFT_BAND);
+		if (adc_values[1] < LEFT_MAX) {
+			percentage = ((adc_values[1] - LEFT_BAND) * 100) / (LEFT_MAX - LEFT_BAND);
+		} else {
+			percentage = 100;
+		}
 
 	} else {
 		strcpy(position, "Rest");
@@ -53,13 +65,23 @@ void screen_task_execute(void){
 	snprintf(write_buffer, sizeof(write_buffer), "X: %-5s %3u%%\r\n", position, percentage);
 	ssd1306_WriteString(write_buffer, Font_7x10, White);
 
-	if (adc_values[0] < DOWN_BAND) {
+	if (adc_values[0] < UP_BAND) {
 		strcpy(position, "Up");
-		percentage = ((DOWN_BAND - adc_values[0]) * 100) / DOWN_BAND;
+		if (adc_values[0] > UP_MIN) {
+			percentage = ((UP_BAND - adc_values[0]) * 100) / (UP_BAND - UP_MIN);
+		} else {
+			percentage = 100;
+		}
 
-	} else if (adc_values[0] > UP_BAND) {
+	} else if (adc_values[0] > DOWN_BAND) {
 		strcpy(position, "Down");
-		percentage = ((adc_values[0] - UP_BAND) * 100) / (4095 - UP_BAND);
+		if (adc_values[0] < DOWN_MAX) {
+			percentage = ((adc_values[0] - DOWN_BAND) * 100) / (DOWN_MAX - DOWN_BAND);
+
+
+		} else {
+			percentage = 100;
+		}
 
 	} else {
 		strcpy(position, "Rest");
