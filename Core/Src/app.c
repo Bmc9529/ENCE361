@@ -10,7 +10,6 @@
 
 
 void app_main(void){
-	step_init();
 	tasks_init();
 	while (1){
 		pacer_execute();

@@ -9,9 +9,6 @@
 #define INC_STEPS_H_
 #include <stdint.h>
 
-
-void step_init(void);
-
 // Setter Functions
 void set_step_goal(uint16_t steps);
 void set_current_steps(uint16_t steps);

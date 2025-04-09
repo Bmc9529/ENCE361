@@ -9,16 +9,9 @@
 #include "steps.h"
 #define MAX_GOAL 50000
 
-static uint16_t step_goal;
-static uint16_t current_steps;
-static uint16_t current_distance;
-
-
-void step_init(void){
-	step_goal = 1000;
-	current_steps = 0;
-	current_distance = 0;
-}
+static uint16_t step_goal = 1000;
+static uint16_t current_steps = 0;
+static uint16_t current_distance  = 0;
 
 // Setter Functions
 void set_step_goal(uint16_t steps) {
