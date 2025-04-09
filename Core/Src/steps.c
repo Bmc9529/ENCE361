@@ -29,6 +29,8 @@ void set_step_goal(uint16_t steps) {
 void set_current_steps(uint16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
+	} else if (steps >= step_goal) {
+		current_steps = 0;
 	} else {
 		current_steps = steps;
 	}

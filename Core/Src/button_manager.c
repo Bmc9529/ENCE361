@@ -9,6 +9,7 @@
 #include "usart.h"
 #include "tim.h"
 #include "pwm.h"
+#include "steps.h"
 
 void button_task_init(void){
 	rgb_colour_all_on();
@@ -31,7 +32,7 @@ void button_task_execute(void) {
 			duty_cycle = 0;
 		}
 		pwm_setDutyCycle(&htim2, TIM_CHANNEL_3, duty_cycle);
-
+		set_current_steps(get_current_steps() + 80);
 	}
 
 	if (buttons_checkButton(DOWN) == PUSHED){
