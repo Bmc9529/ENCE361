@@ -5,8 +5,8 @@
  *      Author: bmc200
  */
 
+#include "buzzer.h"
 #include "steps.h"
-#include "vibrator.h"
 #define MAX_GOAL 50000
 
 static uint16_t step_goal;
@@ -35,7 +35,7 @@ void set_current_steps(uint16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
 	} else if (steps >= step_goal) {
-		vibrator_task_execute();
+		buzzer_task_execute();
 	} else {
 		current_steps = steps;
 	}
