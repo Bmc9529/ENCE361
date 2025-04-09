@@ -7,7 +7,8 @@
 
 #include "buzzer.h"
 #include "steps.h"
-#define MAX_GOAL 50000
+#define MAX_GOAL 15000
+#define MIN_GOAL 500
 
 static uint16_t step_goal = 1000;
 static uint16_t current_steps = 0;
