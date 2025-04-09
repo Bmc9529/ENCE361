@@ -6,6 +6,7 @@
  */
 
 #include "steps.h"
+#include "vibrator.h"
 #define MAX_GOAL 50000
 
 static uint16_t step_goal;
@@ -34,7 +35,7 @@ void set_current_steps(uint16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
 	} else if (steps >= step_goal) {
-		current_steps = 0;
+		vibrator_task_execute();
 	} else {
 		current_steps = steps;
 	}
