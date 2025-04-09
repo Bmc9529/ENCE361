@@ -33,6 +33,9 @@ static char write_buffer[18] = {0};
 static char x_buffer[11] = {0};
 static char y_buffer[11] = {0};
 
+//#include "steps.h"
+//static char step_buffer[30] = {0};
+
 // Protect from division by 0
 
 void screen_task_execute(void){
@@ -97,8 +100,10 @@ void screen_task_execute(void){
 	if (get_usart_toggle()){
 		snprintf(x_buffer, sizeof(x_buffer), "X: %4u\r\n", adc_values[1]);
 		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", adc_values[0]);
+//		snprintf(step_buffer, sizeof(step_buffer), "Step: %u\r\n", get_current_steps());
 		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 		HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
+//		HAL_UART_Transmit(&huart2,(const uint8_t *)step_buffer,sizeof(step_buffer),1000);
 	}
 }
 
