@@ -52,6 +52,10 @@ void button_task_execute(void) {
 	if ((buttons_checkButton(LEFT) == PUSHED)){
 		change_state_backward();
 	}
+
+	if (buttons_checkButton(JOYSTICK) == PUSHED){
+			change_unit();
+		}
 }
 
 
