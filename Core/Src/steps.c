@@ -29,7 +29,8 @@ void set_current_steps(uint16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
 	} else if (steps >= step_goal) {
-		buzzer_task_execute();
+		current_steps = steps;
+		buzzer_execute();
 	} else {
 		current_steps = steps;
 	}
