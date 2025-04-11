@@ -8,6 +8,6 @@
 #ifndef INC_STATES_H_
 #define INC_STATES_H_
 
-
+void testusart(void);
 
 #endif /* INC_STATES_H_ */

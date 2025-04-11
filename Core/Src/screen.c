@@ -47,7 +47,6 @@ static size_t max_len = 0;
 void screen_task_init(void){
 	ssd1306_Init();
 	ssd1306_SetCursor(0,0); // sets the position of top left pixel for drawing
-//	ssd1306_WriteString("Hello World!", Font_7x10, White);
 }
 
 static char write_buffer[20] = {0}; // What gets written to the screen

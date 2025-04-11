@@ -11,6 +11,7 @@
 #include "pwm.h"
 #include "steps.h"
 #include "buzzer.h"
+#include "states.h"
 
 void button_task_init(void){
 	rgb_colour_all_on();
@@ -37,6 +38,7 @@ void button_task_execute(void) {
 	if (buttons_checkButton(UP) == PUSHED){
 		buzzer_timer = 0;
 		set_current_steps(get_current_steps() + 80);
+		testusart();
 	}
 
 	if (buttons_checkButton(DOWN) == PUSHED){

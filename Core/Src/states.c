@@ -6,30 +6,43 @@
  */
 
 #include "states.h"
+#include <stdint.h>
+#include <string.h>
+#include <stdio.h>
+#include "usart.h"
+#include "steps.h"
 
-//typedef struct {
-//    char* name;
-//    uint16_t (*get_value)(void);
-//} print_info_t;
+typedef struct {
+    char* name;
+    uint16_t (*get_value)(void);
+} print_info_t; //The Text and function for value to display, one line
 
-//typedef struct linked_list{
-//	print_info_t* display_mode;
-//	linked_list* next;
-//	linked_list* prev;
-//} linked_list_t;
+typedef struct linked_list{
+	print_info_t *display_data; //an array that holds each line
+    uint8_t lines;
+	struct linked_list* next;
+	struct linked_list* prev;
+} linked_list_t; //A linked list that holds a pointer to an array for dealing with multiple lines
 
 
-//static print_info_t print_info_array[] = {
-//		{.name="Steps:",.get_value=get_current_steps},
-//		{.name="Distance:",.get_value=get_current_distance}
-//};
+static linked_list_t element = {
+        .display_data = (void *)(print_info_t[]) { {.name="Steps:",.get_value=get_current_steps},{.name="Distance:",.get_value=get_current_distance}
+        },
+        .lines = 2,
+        .next = 0,
+        .prev = 0
+};
 
-// Get the length of the array
-//static size_t num_elements = sizeof(print_info_array) / sizeof(print_info_array[0]);
-//static size_t max_len = 0;
-//for (size_t i = 0; i < num_elements; i++) {
-//	size_t len = strlen(print_info_array[i].name);
-//	if (len > max_len) {
-//		max_len = len;
-//	}
-//}
+
+
+static char x_buffer[40] = {0};
+
+void testusart(void) {
+	for (size_t i = 0; i < element.lines; i++) {
+		snprintf(x_buffer, sizeof(x_buffer), "%s %5u\r\n",  element.display_data[i].name, element.display_data[i].get_value());
+		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+	}
+}
+
+
+
