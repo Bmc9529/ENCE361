@@ -22,34 +22,18 @@ typedef struct {
 
 static print_info_t print_info_array[] = {
 		{.name="Steps:",.get_value=get_current_steps},
-		{.name="Distance:",.get_value=get_current_distance}
+		{.name="Distance:",.get_value=get_current_steps}
 };
 
 // Get the length of the array
 static size_t num_elements = sizeof(print_info_array) / sizeof(print_info_array[0]);
-static size_t max_len = 0;
-//for (size_t i = 0; i < num_elements; i++) {
-//	size_t len = strlen(print_info_array[i].name);
-//	if (len > max_len) {
-//		max_len = len;
-//	}
-//}
-
-#define RIGHT_BAND 2255
-#define RIGHT_MIN 480
-#define LEFT_BAND 2400
-#define LEFT_MAX 4040
-#define DOWN_BAND 2315
-#define DOWN_MAX 4050
-#define UP_BAND 2235
-#define UP_MIN 300
 
 void screen_task_init(void){
 	ssd1306_Init();
 	ssd1306_SetCursor(0,0); // sets the position of top left pixel for drawing
 }
 
-static char write_buffer[20] = {0}; // What gets written to the screen
+static char write_buffer[25] = {0}; // What gets written to the screen
 static char x_buffer[11] = {0};
 static char y_buffer[11] = {0};
 
@@ -62,7 +46,6 @@ void screen_task_execute(void){
 	// Loop through the array and print values
 	for (size_t i = 0; i < num_elements; i++) {
 		ssd1306_SetCursor(0,10*i);
-//		printf("%-*s: %u\n", (int)max_name_len, print_info_array[i].name, print_info_array[i].get_value());
 		snprintf(write_buffer, sizeof(write_buffer), "%s %5u\r\n",  print_info_array[i].name, print_info_array[i].get_value());
 		ssd1306_WriteString(write_buffer, Font_7x10, White);
 	}

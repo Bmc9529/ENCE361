@@ -55,7 +55,7 @@ void button_task_execute(void) {
 
 	if (buttons_checkButton(JOYSTICK) == PUSHED){
 			change_unit();
-		}
+	}
 }
 
 
