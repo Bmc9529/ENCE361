@@ -38,19 +38,19 @@ void button_task_execute(void) {
 	if (buttons_checkButton(UP) == PUSHED){
 		buzzer_timer = 0;
 		set_current_steps(get_current_steps() + 80);
-		testusart();
 	}
 
 	if (buttons_checkButton(DOWN) == PUSHED){
-		usart_toggle = !usart_toggle;
+//		usart_toggle = !usart_toggle;
+		display_current_state();
 	}
 
 	if (buttons_checkButton(RIGHT) == PUSHED){
-		usart_toggle = !usart_toggle;
+		change_state_forward();
 	}
 
 	if ((buttons_checkButton(LEFT) == PUSHED)){
-		usart_toggle = !usart_toggle;
+		change_state_backward();
 	}
 }
 

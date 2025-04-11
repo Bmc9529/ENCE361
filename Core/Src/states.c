@@ -9,70 +9,68 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
-#include "usart.h"
 #include "steps.h"
+#include "usart.h"
+
+typedef enum {
+    STATE_CURRENT_STEPS,
+    STATE_GOAL_PROGRESS,
+    STATE_DISTANCE_TRAVELLED,
+    NUM_STATES
+} state_t;
+
+const char* state_names[NUM_STATES] = {
+    "STATE_CURRENT_STEPS",
+    "STATE_GOAL_PROGRESS",
+    "STATE_DISTANCE_TRAVELLED"
+};
 
 typedef struct {
-    char* name;
-    uint16_t (*get_value)(void);
-} print_info_t; //The Text and function for value to display, one line
+    char* name;                          // Name of the state (e.g., "Current Steps")
+    uint16_t (*get_value)(void);          // Function to get the value to display for this state
+    char* unit;                          // Units to display for this state (e.g., "steps", "meters")
+} print_info_t;
 
-typedef struct linked_list{
-	print_info_t *display_data; //an array that holds each line
-    uint8_t lines;
-	struct linked_list* next;
-	struct linked_list* prev;
-} linked_list_t; //A linked list that holds a pointer to an array for dealing with multiple lines
+static state_t current_state = STATE_CURRENT_STEPS;  // Start from current steps state
 
-linked_list_t create(print_info_t* print_lines, uint8_t num_elements) {
-    linked_list_t linked_list = {0};  // Initialize to zero
+static print_info_t state_info[NUM_STATES] = {
+    {"Steps", get_current_steps, "steps"},
+    {"Goal", get_current_steps, "%"},
+    {"Distance", get_current_distance, "km"}
+};
 
-    linked_list.display_data = print_lines;
-    linked_list.lines = num_elements;
-    linked_list.next = NULL;
-    linked_list.prev = NULL;
-
-    return linked_list;
+void change_state_forward(void) {
+    current_state = (current_state + 1) % NUM_STATES;
 }
 
-static print_info_t print_info_array[] = {
-		{.name="Steps:",.get_value=get_current_steps},
-		{.name="Distance:",.get_value=get_current_distance}
-};
+void change_state_backward(void) {
+    current_state = (current_state - 1 + NUM_STATES) % NUM_STATES;
+}
 
-static uint8_t num_elements = sizeof(print_info_array) / sizeof(print_info_array[0]);
-
-static linked_list_t current_steps = create(print_info_array, num_elements);
-
-linked_list_t goal_progress = {
-        .display_data = (void *)(print_info_t[]) { {.name="Steps:",.get_value=get_current_steps},{.name="Distance:",.get_value=get_current_distance}
-        },
-        .lines = 2,
-        .next = NULL,
-        .prev = NULL
-};
-
-linked_list_t distance_travelled = {
-        .display_data = (void *)(print_info_t[]) { {.name="Steps:",.get_value=get_current_steps},{.name="Distance:",.get_value=get_current_distance}
-        },
-        .lines = 2,
-        .next = NULL,
-        .prev = NULL
-};
-
-
-
-static linked_list_t* mode = &current_steps;
+void change_unit(void) {
+    // Change the units for the current state
+    if (current_state == STATE_DISTANCE_TRAVELLED) {
+        // Toggle between kilometers and miles
+        if (strcmp(state_info[current_state].unit, "km") == 0) {
+        	state_info[current_state].unit = "yd";
+        } else {
+        	state_info[current_state].unit = "km";
+        }
+    }
+    // Add logic for other states if necessary
+}
 
 
 static char x_buffer[40] = {0};
-
-void testusart(void) {
-	for (size_t i = 0; i < mode->lines; i++) {
-		snprintf(x_buffer, sizeof(x_buffer), "%s %5u\r\n",  mode->display_data[i].name, mode->display_data[i].get_value());
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-	}
+void display_current_state(void) {
+	memset(x_buffer, 0, sizeof(x_buffer));
+	snprintf(x_buffer, sizeof(x_buffer), "%s\r\n", state_names[current_state]);
+	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+	memset(x_buffer, 0, sizeof(x_buffer));
+	snprintf(x_buffer, sizeof(x_buffer), "%s: %d %s\r\n", state_info[current_state].name, state_info[current_state].get_value(), state_info[current_state].unit);
+	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 }
+
 
 
 
