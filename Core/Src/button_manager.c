@@ -42,19 +42,19 @@ void button_task_execute(void) {
 
 	if (buttons_checkButton(DOWN) == PUSHED){
 //		usart_toggle = !usart_toggle;
-		display_current_state();
+		display_current_state(); // TEST MODE
 	}
 
 	if (buttons_checkButton(RIGHT) == PUSHED){
-		change_state_forward();
+		1+1;
 	}
 
 	if ((buttons_checkButton(LEFT) == PUSHED)){
-		change_state_backward();
+		1+1;
 	}
 
 	if (buttons_checkButton(JOYSTICK) == PUSHED){
-			change_unit();
+		1+1; // change goal here
 	}
 }
 

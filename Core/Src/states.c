@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include "steps.h"
 #include "usart.h"
+#include "joystick_manager.h"
 
 typedef enum {
     STATE_CURRENT_STEPS,
@@ -71,26 +72,54 @@ void change_unit(void) {
     }
 }
 
+void state_task_execute(void) {
+	if (left_percentage() > 49) {
+		change_state_backward();
+	}
+
+	if (right_percentage() > 49) {
+		change_state_forward();
+	}
+
+	if (up_percentage() > 49) {
+		change_unit();
+	}
+}
+
+print_lines_t parse_lines(char* buffer) {
+    print_lines_t result = { .num_lines = 0 };
+
+    char* line = buffer;
+    while (*line != '\0' && result.num_lines < MAX_LINES) {
+    	strncpy(result.lines[result.num_lines++], line, LINE_BUF);
+
+        // Find next newline
+        char* newline = strchr(line, '\n');
+        if (!newline) break;
+
+        *newline = '\0';       // Terminate the current line
+        line = newline + 1;    // Move to next line
+    }
+
+    return result;
+}
 
 static char x_buffer[40] = {0};
-void display_current_state(void) {
+
+print_lines_t display_current_state(void) {
 	if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
-		// Toggle between kilometers and miles
-		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "%s\r\n", state_names[current_state]);
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 		uint8_t m_rounded = (state_info[current_state].get_value() % 1000)/10;
 		uint8_t km = state_info[current_state].get_value()/1000;
 		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "%s:\r\n%u.%02u %s\r\n", state_info[current_state].title,km, m_rounded, state_info[current_state].unit);
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+		snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u.%02u %s", state_info[current_state].title,km, m_rounded, state_info[current_state].unit);
+		return parse_lines(x_buffer);
+		//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+
 	} else {
 		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "%s\r\n", state_names[current_state]);
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "%s:\r\n%u %s\r\n", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+		snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);
+		return parse_lines(x_buffer);
+		//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 	}
 }
 

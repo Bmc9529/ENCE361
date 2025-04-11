@@ -4,29 +4,15 @@
  *  Created on: Mar 13, 2025
  *      Author: bmc200
  */
-
-#include <stdio.h>
-#include <string.h>
+#include "screen.h"
 #include "usart.h"
 #include "joystick_manager.h"
 #include "button_manager.h"
 #include "ssd1306.h"
 #include "ssd1306_conf.h"
 #include "ssd1306_fonts.h"
-#include "steps.h"
+#include "states.h"
 
-typedef struct {
-    char* name;
-    uint16_t (*get_value)(void);
-} print_info_t;
-
-static print_info_t print_info_array[] = {
-		{.name="Steps:",.get_value=get_current_steps},
-		{.name="Distance:",.get_value=get_current_steps}
-};
-
-// Get the length of the array
-static size_t num_elements = sizeof(print_info_array) / sizeof(print_info_array[0]);
 
 void screen_task_init(void){
 	ssd1306_Init();
@@ -40,63 +26,18 @@ static char y_buffer[11] = {0};
 
 void screen_task_execute(void){
 	const uint16_t* adc_values = get_joystick_positions();
-//	char position[6] = "";
-//	uint8_t percentage = 0;
+
+	print_lines_t lines = display_current_state();
 //	ssd1306_Fill(Black); //Super expensive so try to avoid
 	// Loop through the array and print values
-	for (size_t i = 0; i < num_elements; i++) {
+	for (uint8_t i = 0; i < lines.num_lines; i++) {
 		ssd1306_SetCursor(0,10*i);
-		snprintf(write_buffer, sizeof(write_buffer), "%s %5u\r\n",  print_info_array[i].name, print_info_array[i].get_value());
+		snprintf(write_buffer, sizeof(write_buffer), "%s",  lines.lines[i]);
 		ssd1306_WriteString(write_buffer, Font_7x10, White);
 	}
 	ssd1306_UpdateScreen();
 
-//	if (adc_values[1] < RIGHT_BAND) {
-//		strcpy(position, "Right");
-//		if (adc_values[1] > RIGHT_MIN) {
-//			percentage = ((RIGHT_BAND - adc_values[1]) * 100) / (RIGHT_BAND - RIGHT_MIN);
-//		} else {
-//			percentage = 100;
-//		}
 //
-//	} else if (adc_values[1] > LEFT_BAND) {
-//		strcpy(position, "Left");
-//		if (adc_values[1] < LEFT_MAX) {
-//			percentage = ((adc_values[1] - LEFT_BAND) * 100) / (LEFT_MAX - LEFT_BAND);
-//		} else {
-//			percentage = 100;
-//		}
-//
-//	} else {
-//		strcpy(position, "Rest");
-//		percentage = 0;
-//	}
-//	ssd1306_SetCursor(0,0);
-//	snprintf(write_buffer, sizeof(write_buffer), "X: %-5s %3u%%\r\n", position, percentage);
-//	ssd1306_WriteString(write_buffer, Font_7x10, White);
-//
-//	if (adc_values[0] < UP_BAND) {
-//		strcpy(position, "Up");
-//		if (adc_values[0] > UP_MIN) {
-//			percentage = ((UP_BAND - adc_values[0]) * 100) / (UP_BAND - UP_MIN);
-//		} else {
-//			percentage = 100;
-//		}
-//
-//	} else if (adc_values[0] > DOWN_BAND) {
-//		strcpy(position, "Down");
-//		if (adc_values[0] < DOWN_MAX) {
-//			percentage = ((adc_values[0] - DOWN_BAND) * 100) / (DOWN_MAX - DOWN_BAND);
-//
-//
-//		} else {
-//			percentage = 100;
-//		}
-//
-//	} else {
-//		strcpy(position, "Rest");
-//		percentage = 0;
-//	}
 //	ssd1306_SetCursor(0,10);
 //	snprintf(write_buffer, sizeof(write_buffer), "Y: %-5s %3u%%\r\n",  position, percentage);
 //	ssd1306_WriteString(write_buffer, Font_7x10, White);
