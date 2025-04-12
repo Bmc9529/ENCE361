@@ -19,6 +19,36 @@ void screen_task_init(void){
 	ssd1306_SetCursor(0,0); // sets the position of top left pixel for drawing
 }
 
+print_lines_t parse_lines(char* buffer) {
+    print_lines_t result = { .num_lines = 0 };
+    char* line_start = buffer;
+
+    while (*line_start != '\0' && result.num_lines < MAX_LINES) {
+        char* newline = strchr(line_start, '\n');
+        uint8_t len = (newline) ? (uint8_t)(newline - line_start) : strlen(line_start);
+
+        // If the line is too long, replace with error message
+        if (len > LINE_LEN) {
+        	// Copy actual line content
+			strcpy(result.lines[result.num_lines], "Too long");
+			result.lines[result.num_lines][LINE_BUF] = '\0';
+
+        } else {
+            // Copy actual line content
+            strncpy(result.lines[result.num_lines], line_start, len);
+            result.lines[result.num_lines][LINE_BUF] = '\0';
+        }
+
+        result.num_lines++;
+
+        if (!newline) break;
+        line_start = newline + 1;  // Move past '\n'
+    }
+
+    return result;
+}
+
+
 static char write_buffer[25] = {0}; // What gets written to the screen
 static char x_buffer[11] = {0};
 static char y_buffer[11] = {0};
@@ -32,7 +62,7 @@ void screen_task_execute(void){
 	// Loop through the array and print values
 	for (uint8_t i = 0; i < lines.num_lines; i++) {
 		ssd1306_SetCursor(0,10*i);
-		snprintf(write_buffer, sizeof(write_buffer), "%s",  lines.lines[i]);
+		snprintf(write_buffer, sizeof(write_buffer), "%-*s", LINE_LEN, lines.lines[i]);
 		ssd1306_WriteString(write_buffer, Font_7x10, White);
 	}
 	ssd1306_UpdateScreen();

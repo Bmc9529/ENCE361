@@ -24,5 +24,6 @@ typedef struct {
 
 void screen_task_init(void);
 void screen_task_execute(void);
+print_lines_t parse_lines(char* buffer);
 
 #endif /* INC_SCREEN_H_ */

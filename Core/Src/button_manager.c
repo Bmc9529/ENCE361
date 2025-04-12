@@ -46,15 +46,15 @@ void button_task_execute(void) {
 	}
 
 	if (buttons_checkButton(RIGHT) == PUSHED){
-		1+1;
+
 	}
 
 	if ((buttons_checkButton(LEFT) == PUSHED)){
-		1+1;
+
 	}
 
 	if (buttons_checkButton(JOYSTICK) == PUSHED){
-		1+1; // change goal here
+		// change goal here
 	}
 }
 

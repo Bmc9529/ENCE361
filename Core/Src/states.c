@@ -7,11 +7,11 @@
 
 #include "states.h"
 #include <stdint.h>
-#include <string.h>
 #include <stdio.h>
 #include "steps.h"
 #include "usart.h"
 #include "joystick_manager.h"
+
 
 typedef enum {
     STATE_CURRENT_STEPS,
@@ -86,23 +86,6 @@ void state_task_execute(void) {
 	}
 }
 
-print_lines_t parse_lines(char* buffer) {
-    print_lines_t result = { .num_lines = 0 };
-
-    char* line = buffer;
-    while (*line != '\0' && result.num_lines < MAX_LINES) {
-    	strncpy(result.lines[result.num_lines++], line, LINE_BUF);
-
-        // Find next newline
-        char* newline = strchr(line, '\n');
-        if (!newline) break;
-
-        *newline = '\0';       // Terminate the current line
-        line = newline + 1;    // Move to next line
-    }
-
-    return result;
-}
 
 static char x_buffer[40] = {0};
 
