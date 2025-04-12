@@ -8,7 +8,7 @@
 #include "gpio.h"
 #include "ld1_blinker.h"
 #include "button_manager.h"
-#include "joystick_manager.h"
+#include "adc_manager.h"
 #include "screen.h"
 #include "states.h"
 
@@ -18,20 +18,20 @@
 
 #define BLINKY_TASK_FREQUENCY_HZ 2
 #define BUTTON_TASK_FREQUENCY_HZ 65
-#define JOYSTICK_TASK_FREQUENCY_HZ 25
+#define ADC_TASK_FREQUENCY_HZ 25
 #define SCREEN_TASK_FREQUENCY_HZ 6
 #define STATE_TASK_FREQUENCY_HZ 4
 
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
 #define BUTTON_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BUTTON_TASK_FREQUENCY_HZ)
-#define JOYSTICK_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/JOYSTICK_TASK_FREQUENCY_HZ)
+#define ADC_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/ADC_TASK_FREQUENCY_HZ)
 #define SCREEN_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/SCREEN_TASK_FREQUENCY_HZ)
 #define STATE_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_TASK_FREQUENCY_HZ)
 
 
 static uint32_t blinkyTaskNextRun = 0;
 static uint32_t buttonTaskNextRun = 0;
-static uint32_t joystickTaskNextRun = 0;
+static uint32_t adcTaskNextRun = 0;
 static uint32_t screenTaskNextRun = 0;
 static uint32_t stateTaskNextRun = 0;
 
@@ -41,7 +41,7 @@ void tasks_init(){
 
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
 	buttonTaskNextRun = HAL_GetTick() + BUTTON_TASK_PERIOD_TICKS;
-	joystickTaskNextRun = HAL_GetTick() + JOYSTICK_TASK_PERIOD_TICKS;
+	adcTaskNextRun = HAL_GetTick() + ADC_TASK_PERIOD_TICKS;
 	screenTaskNextRun = HAL_GetTick() + SCREEN_TASK_PERIOD_TICKS;
 	stateTaskNextRun = HAL_GetTick() + STATE_TASK_PERIOD_TICKS;
 }
@@ -58,9 +58,9 @@ void pacer_execute(void){
 		buttonTaskNextRun += BUTTON_TASK_PERIOD_TICKS;
 	}
 
-	if (ticks > joystickTaskNextRun) {
-		joystick_task_execute();
-		joystickTaskNextRun += JOYSTICK_TASK_PERIOD_TICKS;
+	if (ticks > adcTaskNextRun) {
+		adc_task_execute();
+		adcTaskNextRun += ADC_TASK_PERIOD_TICKS;
 	}
 	if (ticks > screenTaskNextRun) {
 		screen_task_execute();

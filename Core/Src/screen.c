@@ -6,7 +6,7 @@
  */
 #include "screen.h"
 #include "usart.h"
-#include "joystick_manager.h"
+#include "adc_manager.h"
 #include "button_manager.h"
 #include "ssd1306.h"
 #include "ssd1306_conf.h"

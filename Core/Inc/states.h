@@ -10,7 +10,11 @@
 
 #include "screen.h"
 
-
+void enter_set_goal(void);
+void exit_save_set_goal(void);
+void exit_set_goal(void);
+void enter_test(void);
+void exit_test(void);
 void change_state_forward(void);
 void change_state_backward(void);
 void change_unit(void);

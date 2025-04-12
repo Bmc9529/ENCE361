@@ -11,14 +11,18 @@
 #include "steps.h"
 #include "usart.h"
 #include "joystick_manager.h"
+#include "adc_manager.h"
 
 
 typedef enum {
     STATE_CURRENT_STEPS,
     STATE_GOAL_PROGRESS,
     STATE_DISTANCE_TRAVELLED,
-    NUM_STATES
+    NUM_STATES,
+	SET_GOAL,
+	TEST
 } state_t;
+
 
 const char* state_names[NUM_STATES] = {
     "STATE_CURRENT_STEPS",
@@ -39,6 +43,33 @@ static print_info_t state_info[NUM_STATES] = {
     {"Goal Percentage", get_current_percentage, "%"},
     {"Current Distance", get_current_m, "km"}
 };
+
+
+void enter_set_goal(void) {
+	if (current_state == STATE_GOAL_PROGRESS) {
+		current_state = SET_GOAL;
+	}
+}
+void exit_save_set_goal(void) {
+	if (current_state == SET_GOAL) {
+		current_state = STATE_GOAL_PROGRESS;
+		uint16_t new_goal = get_potentiometer_positions();
+		set_step_goal(new_goal);
+	}
+}
+void exit_set_goal(void) {
+	if (current_state == SET_GOAL) {
+		current_state = STATE_GOAL_PROGRESS;
+	}
+}
+
+void enter_test(void) {
+    current_state = TEST;
+}
+void exit_test(void) {
+	current_state = STATE_CURRENT_STEPS;
+}
+
 
 void change_state_forward(void) {
     current_state = (current_state + 1) % NUM_STATES;
@@ -73,16 +104,20 @@ void change_unit(void) {
 }
 
 void state_task_execute(void) {
-	if (left_percentage() > 49) {
-		change_state_backward();
-	}
+	if (current_state != SET_GOAL) {
+		if (left_percentage() > 49) {
+			change_state_backward();
+		}
 
-	if (right_percentage() > 49) {
-		change_state_forward();
-	}
+		if (right_percentage() > 49) {
+			change_state_forward();
+		}
 
-	if (up_percentage() > 49) {
-		change_unit();
+		if (up_percentage() > 49) {
+			change_unit();
+		}
+	} else {
+		1+1;
 	}
 }
 
