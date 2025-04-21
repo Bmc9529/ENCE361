@@ -16,8 +16,8 @@ static uint16_t current_steps = 0;
 
 // Setter Functions
 void set_step_goal(uint16_t steps) {
-	if (steps < 0) {
-		step_goal = 0;
+	if (steps < MIN_GOAL) {
+		step_goal = MIN_GOAL;
 	} else if (steps > MAX_GOAL) {
 		step_goal = MAX_GOAL;
 	} else {
