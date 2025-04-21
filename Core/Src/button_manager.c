@@ -21,8 +21,6 @@ void button_task_init(void){
 
 static uint8_t buzzer_timer = 0;
 
-static uint16_t goal_timer = 0;
-
 static uint8_t usart_toggle = 0;
 
 uint8_t get_usart_toggle(void){
@@ -35,7 +33,6 @@ void button_task_execute(void) {
 		buzzer_stop();
 	}
 	buzzer_timer += 1;
-	goal_timer += 1;
 
 	buttons_update();
 	if (buttons_checkButton(UP) == PUSHED){
@@ -49,24 +46,13 @@ void button_task_execute(void) {
 	}
 
 	if (buttons_checkButton(RIGHT) == PUSHED){
-		exit_save_set_goal();
 	}
 
 	if ((buttons_checkButton(LEFT) == PUSHED)){
-		exit_set_goal();
 	}
 
 	if (buttons_checkButton(JOYSTICK) == PUSHED){
-		goal_timer = 0;
 		enter_set_goal();
-	}
-
-	if (buttons_checkButton(JOYSTICK) == RELEASED){
-//		if (goal_timer > 65) {
-//			enter_set_goal();
-//			goal_timer = 0;
-//
-//		}
 	}
 
 

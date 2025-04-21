@@ -22,9 +22,9 @@
 uint8_t left_percentage(void) {
 	uint8_t percentage = 0;
 
-	if (get_joystick_positions()[1] > LEFT_BAND) {
-		if (get_joystick_positions()[1] < LEFT_MAX) {
-			percentage = ((get_joystick_positions()[1] - LEFT_BAND) * 100) / (LEFT_MAX - LEFT_BAND);
+	if (get_joystick_x_pos() > LEFT_BAND) {
+		if (get_joystick_x_pos() < LEFT_MAX) {
+			percentage = ((get_joystick_x_pos() - LEFT_BAND) * 100) / (LEFT_MAX - LEFT_BAND);
 		} else {
 			percentage = 100;
 		}
@@ -35,9 +35,9 @@ uint8_t left_percentage(void) {
 uint8_t right_percentage(void) {
 	uint8_t percentage = 0;
 
-	if (get_joystick_positions()[1] < RIGHT_BAND) {
-		if (get_joystick_positions()[1] > RIGHT_MIN) {
-			percentage = ((RIGHT_BAND - get_joystick_positions()[1]) * 100) / (RIGHT_BAND - RIGHT_MIN);
+	if (get_joystick_x_pos() < RIGHT_BAND) {
+		if (get_joystick_x_pos() > RIGHT_MIN) {
+			percentage = ((RIGHT_BAND - get_joystick_x_pos()) * 100) / (RIGHT_BAND - RIGHT_MIN);
 		} else {
 			percentage = 100;
 		}
@@ -48,9 +48,9 @@ uint8_t right_percentage(void) {
 uint8_t up_percentage(void) {
 	uint8_t percentage = 0;
 
-	if (get_joystick_positions()[0] < UP_BAND) {
-		if (get_joystick_positions()[0] > UP_MIN) {
-			percentage = ((UP_BAND - get_joystick_positions()[0]) * 100) / (UP_BAND - UP_MIN);
+	if (get_joystick_y_pos() < UP_BAND) {
+		if (get_joystick_y_pos() > UP_MIN) {
+			percentage = ((UP_BAND - get_joystick_y_pos()) * 100) / (UP_BAND - UP_MIN);
 		} else {
 			percentage = 100;
 		}
@@ -61,9 +61,9 @@ uint8_t up_percentage(void) {
 uint8_t down_percentage(void) {
 	uint8_t percentage = 0;
 
-	if (get_joystick_positions()[0] > DOWN_BAND) {
-		if (get_joystick_positions()[0] < DOWN_MAX) {
-			percentage = ((get_joystick_positions()[0] - DOWN_BAND) * 100) / (DOWN_MAX - DOWN_BAND);
+	if (get_joystick_y_pos() > DOWN_BAND) {
+		if (get_joystick_y_pos() < DOWN_MAX) {
+			percentage = ((get_joystick_y_pos() - DOWN_BAND) * 100) / (DOWN_MAX - DOWN_BAND);
 		} else {
 			percentage = 100;
 		}

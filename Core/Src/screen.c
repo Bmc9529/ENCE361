@@ -55,7 +55,6 @@ static char y_buffer[11] = {0};
 
 
 void screen_task_execute(void){
-	const uint16_t* adc_values = get_joystick_positions();
 
 	print_lines_t lines = display_current_state();
 //	ssd1306_Fill(Black); //Super expensive so try to avoid
@@ -74,8 +73,8 @@ void screen_task_execute(void){
 
 
 	if (get_usart_toggle()){
-		snprintf(x_buffer, sizeof(x_buffer), "X: %4u\r\n", adc_values[1]);
-		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", adc_values[0]);
+		snprintf(x_buffer, sizeof(x_buffer), "X: %4u\r\n", get_joystick_x_pos());
+		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", get_joystick_y_pos());
 		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 		HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
 	}

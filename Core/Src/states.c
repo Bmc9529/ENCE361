@@ -53,7 +53,7 @@ void enter_set_goal(void) {
 void exit_save_set_goal(void) {
 	if (current_state == SET_GOAL) {
 		current_state = STATE_GOAL_PROGRESS;
-		uint16_t new_goal = get_potentiometer_positions();
+		uint16_t new_goal = get_potentiometer_position();
 		set_step_goal(new_goal);
 	}
 }
@@ -104,7 +104,7 @@ void change_unit(void) {
 }
 
 void state_task_execute(void) {
-	if (current_state != SET_GOAL) {
+	if (current_state < NUM_STATES) {
 		if (left_percentage() > 49) {
 			change_state_backward();
 		}
@@ -117,7 +117,12 @@ void state_task_execute(void) {
 			change_unit();
 		}
 	} else {
-		1+1;
+		if (buttons_checkButton(JOYSTICK) == PUSHED){
+			}
+
+			if (buttons_checkButton(JOYSTICK) == RELEASED){
+			}
+
 	}
 }
 

@@ -10,8 +10,9 @@
 #include "stdint.h"
 
 void adc_task_execute(void);
-const uint16_t* get_joystick_positions(void);
-const uint16_t get_potentiometer_positions(void);
+const uint16_t get_joystick_x_pos(void);
+const uint16_t get_joystick_y_pos(void);
+const uint16_t get_potentiometer_position(void);
 
 
 
