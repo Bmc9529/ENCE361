@@ -11,8 +11,8 @@
 
 enum adc_values {
 	POT_POS,
-	X_POS,
-	Y_POS
+	Y_POS,
+	X_POS
 };
 
 static uint16_t raw_adc[3];
