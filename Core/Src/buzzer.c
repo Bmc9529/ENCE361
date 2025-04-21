@@ -10,6 +10,6 @@
 #include "main.h"
 #include "tim.h"
 
-void buzzer_task_execute(void){
+void buzzer_execute(void){
 	HAL_TIM_PWM_Start(&htim16, TIM_CHANNEL_1);
 }

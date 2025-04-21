@@ -7,6 +7,7 @@
 
 #include "buzzer.h"
 #include "steps.h"
+
 #define MAX_GOAL 15000
 #define MIN_GOAL 500
 
