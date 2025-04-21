@@ -4,7 +4,7 @@
  *  Created on: Apr 21, 2025
  *      Author: bmc200
  */
-
+#include "print.h"
 
 print_lines_t parse_lines(char* buffer) {
     print_lines_t result = { .num_lines = 0 };
