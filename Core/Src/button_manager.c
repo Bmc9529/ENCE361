@@ -13,11 +13,8 @@
 #include "states.h"
 
 void button_task_init(void){
-	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_3);
 	buttons_init();
 }
-
-static uint8_t buzzer_timer = 0;
 
 static uint8_t buzzer_timer = 0;
 
