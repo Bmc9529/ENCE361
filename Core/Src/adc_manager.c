@@ -2,7 +2,7 @@
  * adc_manager.c
  *
  *  Created on: Apr 21, 2025
- *      Author: bmc200 231243
+ *      Author: bmc200
  */
 
 #include "adc_manager.h"
