@@ -1,13 +1,13 @@
 /*
  * joystick_manager.c
  *
- *  Created on: Mar 7, 2025
+ *  Created on: Apr 21, 2025
  *      Author: bmc200
  */
-#include <stdint.h>
+
+
 #include "joystick_manager.h"
 #include "adc_manager.h"
-#include "states.h"
 
 #define RIGHT_BAND 2255
 #define RIGHT_MIN 480
@@ -70,7 +70,4 @@ uint8_t down_percentage(void) {
 	}
 	return percentage;
 }
-
-
-
 

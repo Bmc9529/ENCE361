@@ -7,6 +7,7 @@
 
 #ifndef INC_STEPS_H_
 #define INC_STEPS_H_
+
 #include <stdint.h>
 
 // Setter Functions
@@ -18,6 +19,5 @@ uint16_t get_step_goal(void);
 uint16_t get_current_steps(void);
 uint16_t get_current_percentage(void);
 uint16_t get_current_m(void); // Dont need a get yards as 1 step = 1 yard
-
 
 #endif /* INC_STEPS_H_ */

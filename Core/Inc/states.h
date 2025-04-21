@@ -1,7 +1,7 @@
 /*
  * states.h
  *
- *  Created on: Apr 11, 2025
+ *  Created on: Apr 21, 2025
  *      Author: bmc200
  */
 
@@ -9,6 +9,7 @@
 #define INC_STATES_H_
 
 #include "screen.h"
+#include "print.h"
 
 void enter_set_goal(void);
 void exit_save_set_goal(void);
@@ -16,11 +17,15 @@ void exit_set_goal(void);
 
 void enter_test(void);
 void exit_test(void);
+
 void change_state_forward(void);
 void change_state_backward(void);
 void change_unit(void);
+
 void state_task_execute(void);
-print_lines_t display_current_state(void);
+
+print_lines_t parse_current_state(void);
+
 
 
 #endif /* INC_STATES_H_ */

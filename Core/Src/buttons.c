@@ -21,6 +21,7 @@
 #include "tim.h"
 #include "main.h"
 
+
 #define NUM_BUT_POLLS 3
 
 // *******************************************************
@@ -76,6 +77,7 @@ buttonProperties_t buttons[NUM_BUTTONS] =
 			.pin = JOYSTICK_CLICK_Pin,
 			.normalState = GPIO_PIN_RESET
 		}
+
 };
 
 // *******************************************************

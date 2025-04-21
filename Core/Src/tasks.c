@@ -12,7 +12,6 @@
 #include "screen.h"
 #include "states.h"
 
-
 #define TICK_FREQUENCY_HZ 1000
 #define HZ_TO_TICKS(FREQUENCY_HZ) (TICK_FREQUENCY_HZ/FREQUENCY_HZ)
 
@@ -71,3 +70,4 @@ void pacer_execute(void){
 		stateTaskNextRun += STATE_TASK_PERIOD_TICKS;
 	}
 }
+

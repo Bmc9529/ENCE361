@@ -5,7 +5,6 @@
  *      Author: bmc200
  */
 #include "buttons.h"
-#include "rgb.h"
 #include "usart.h"
 #include "tim.h"
 #include "pwm.h"
@@ -14,10 +13,11 @@
 #include "states.h"
 
 void button_task_init(void){
-	rgb_colour_all_on();
 	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_3);
 	buttons_init();
 }
+
+static uint8_t buzzer_timer = 0;
 
 static uint8_t buzzer_timer = 0;
 
@@ -28,7 +28,12 @@ uint8_t get_usart_toggle(void){
 }
 
 
+
 void button_task_execute(void) {
+	if (buzzer_timer > 32) {
+		buzzer_stop();
+	}
+	buzzer_timer += 1;
 	if (buzzer_timer > 32) {
 		buzzer_stop();
 	}
@@ -37,10 +42,13 @@ void button_task_execute(void) {
 	buttons_update();
 	if (buttons_checkButton(UP) == PUSHED){
 		buzzer_timer = 0;
+		buzzer_timer = 0;
 		set_current_steps(get_current_steps() + 80);
 	}
 
 	if (buttons_checkButton(DOWN) == PUSHED){
+//		usart_toggle = !usart_toggle;
+		// TEST MODE
 //		usart_toggle = !usart_toggle;
 		// TEST MODE
 	}
@@ -52,11 +60,12 @@ void button_task_execute(void) {
 	}
 
 	if (buttons_checkButton(JOYSTICK) == PUSHED){
-		enter_set_goal();
 	}
 
 
 
 }
+
+
 
 

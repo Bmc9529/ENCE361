@@ -1,7 +1,7 @@
 /*
  * states.c
  *
- *  Created on: Apr 11, 2025
+ *  Created on: Apr 21, 2025
  *      Author: bmc200
  */
 
@@ -12,6 +12,7 @@
 #include "usart.h"
 #include "joystick_manager.h"
 #include "adc_manager.h"
+#include "print.h"
 
 
 typedef enum {
@@ -30,12 +31,7 @@ const char* state_names[NUM_STATES] = {
     "STATE_DISTANCE_TRAVELLED"
 };
 
-typedef struct {
-    char* title;                          // Name of the state (e.g., "Current Steps")
-    uint16_t (*get_value)(void);          // Function to get the value to display for this state
-    char* unit;                          // Units to display for this state (e.g., "steps", "meters")
-} print_info_t;
-
+// ---------------------- DEFAULT CONFIGS --------------------------------
 static state_t current_state = STATE_CURRENT_STEPS;  // Start from current steps state
 
 static print_info_t state_info[NUM_STATES] = {
@@ -43,8 +39,9 @@ static print_info_t state_info[NUM_STATES] = {
     {"Goal Percentage", get_current_percentage, "%"},
     {"Current Distance", get_current_m, "km"}
 };
+// ------------------------------------------------------------------------
 
-
+// ----------------------- SET GOAL ---------------------------------------
 void enter_set_goal(void) {
 	if (current_state == STATE_GOAL_PROGRESS) {
 		current_state = SET_GOAL;
@@ -62,7 +59,9 @@ void exit_set_goal(void) {
 		current_state = STATE_GOAL_PROGRESS;
 	}
 }
+// -------------------------------------------------------------------------
 
+// ------------------------ TEST STATE -------------------------------
 void enter_test(void) {
     current_state = TEST;
 }
@@ -70,7 +69,10 @@ void exit_test(void) {
 	current_state = STATE_CURRENT_STEPS;
 }
 
+// -------------------------------------------------------------------------
 
+
+// ------------------------- NORMAL STATE OPERATION ---------------------
 void change_state_forward(void) {
     current_state = (current_state + 1) % NUM_STATES;
 }
@@ -116,20 +118,17 @@ void state_task_execute(void) {
 		if (up_percentage() > 49) {
 			change_unit();
 		}
-	} else {
-		if (buttons_checkButton(JOYSTICK) == PUSHED){
-			}
-
-			if (buttons_checkButton(JOYSTICK) == RELEASED){
-			}
-
 	}
+
 }
+
+// -------------------------------------------------------------------------
+
 
 
 static char x_buffer[40] = {0};
 
-print_lines_t display_current_state(void) {
+print_lines_t parse_current_state(void) {
 	if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
 		uint8_t m_rounded = (state_info[current_state].get_value() % 1000)/10;
 		uint8_t km = state_info[current_state].get_value()/1000;
@@ -145,7 +144,5 @@ print_lines_t display_current_state(void) {
 		//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 	}
 }
-
-
 
 
