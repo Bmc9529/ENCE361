@@ -9,6 +9,7 @@
 #define INC_STATES_H_
 
 #include "screen.h"
+#include "print.h"
 
 void enter_set_goal(void);
 void exit_save_set_goal(void);

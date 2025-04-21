@@ -8,7 +8,7 @@
 #ifndef INC_BUZZER_H_
 #define INC_BUZZER_H_
 
-void buzzer_task_execute(void);
+void buzzer_execute(void);
 
 
 #endif /* INC_BUZZER_H_ */
