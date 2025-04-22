@@ -8,8 +8,7 @@
 #ifndef INC_STATES_H_
 #define INC_STATES_H_
 
-#include "screen.h"
-#include "print.h"
+#include "print.h" // For print_lines_t and parsing lines
 
 void enter_set_goal(void);
 void exit_save_set_goal(void);

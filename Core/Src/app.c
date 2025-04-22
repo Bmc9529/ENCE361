@@ -4,10 +4,8 @@
  *  Created on: Feb 27, 2025
  *      Author: bmc200
  */
-#include "tasks.h"
 #include "app.h"
-#include "steps.h"
-
+#include "tasks.h"
 
 void app_main(void){
 	tasks_init();

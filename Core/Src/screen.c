@@ -5,14 +5,17 @@
  *      Author: bmc200
  */
 #include "screen.h"
-#include "usart.h"
-#include "adc_manager.h"
-#include "button_manager.h"
 #include "ssd1306.h"
 #include "ssd1306_conf.h"
 #include "ssd1306_fonts.h"
-#include "states.h"
-#include "print.h"
+#include "states.h" // For parsing current state to get lines to print
+#include "print.h" // For print lines and line len/buff definitions
+
+// ###### Testing stuff #######
+#include "usart.h" // Needed for usart toggle to send data
+#include "button_manager.h" // Needed for get_usart_toggle()
+#include "adc_manager.h" // Needed to get raw positions for usart transmission
+// ############################
 
 
 void screen_task_init(void){
@@ -20,13 +23,11 @@ void screen_task_init(void){
 	ssd1306_SetCursor(0,0); // sets the position of top left pixel for drawing
 }
 
-
-static char write_buffer[25] = {0}; // What gets written to the screen
-
 void screen_task_execute(void){
+	char write_buffer[LINE_BUF] = {0}; // What gets written to the screen
 
 	print_lines_t lines = parse_current_state();
-//	ssd1306_Fill(Black); //Super expensive so try to avoid
+	// ssd1306_Fill(Black); //Super expensive so try to avoid
 	// Loop through the array and print values
 	for (uint8_t i = 0; i < lines.num_lines; i++) {
 		ssd1306_SetCursor(0,10*i);
@@ -35,12 +36,7 @@ void screen_task_execute(void){
 	}
 	ssd1306_UpdateScreen();
 
-//
-//	ssd1306_SetCursor(0,10);
-//	snprintf(write_buffer, sizeof(write_buffer), "Y: %-5s %3u%%\r\n",  position, percentage);
-//	ssd1306_WriteString(write_buffer, Font_7x10, White);
-
-
+	// ########### Testing stuff ###########
 	if (get_usart_toggle()){
 		char x_buffer[11] = {0};
 		snprintf(x_buffer, sizeof(x_buffer), "X: %4u\r\n", get_joystick_x_pos());
@@ -50,5 +46,6 @@ void screen_task_execute(void){
 		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", get_joystick_y_pos());
 		HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
 	}
+	// ####################################
 }
 

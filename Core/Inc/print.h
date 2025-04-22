@@ -8,9 +8,9 @@
 #ifndef INC_PRINT_H_
 #define INC_PRINT_H_
 
-#include <stdio.h>
-#include <string.h>
-#include <stdint.h>
+#include <stdio.h> 
+#include <string.h> // for strlen() in parselines
+#include <stdint.h> // for uint
 
 #define MAX_LINES 7
 #define LINE_LEN  18  // Visible characters

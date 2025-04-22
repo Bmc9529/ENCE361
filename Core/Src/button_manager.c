@@ -4,13 +4,16 @@
  *  Created on: Mar 7, 2025
  *      Author: bmc200
  */
-#include "buttons.h"
-#include "usart.h"
-#include "tim.h"
-#include "pwm.h"
-#include "steps.h"
-#include "buzzer.h"
-#include "states.h"
+#include "button_manager.h"
+#include "buttons.h" // For buttons update and dealing with buttons
+#include "gpio.h" // Uses HAL_GetTick() for timing pressing
+#include "steps.h" // For incrementing the steps (set_current_steps/get_current_steps)
+#include "buzzer.h" // To turn on and off the buzzer after presses
+#include "states.h" // For entering and exiting set_goal states
+
+// ######## TESTING INCLUDES ##############
+#include "usart.h" // For sending UART packages for testing data.
+// ########################################
 
 void button_task_init(void){
 	buttons_init();
