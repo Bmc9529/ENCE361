@@ -77,15 +77,14 @@ void button_task_execute(void) {
 		case PUSHED:
 			//ENTER GOAL SET STATE
 			get_start_ticks = HAL_GetTick();
-			enter_set_goal();
 			break;
 
 		case RELEASED:
 			// CHECK WHETHER BUTTON HAS BEEN HELD FOR >1s THEN UPDATE GOAL
 			if (HAL_GetTick() >= get_start_ticks + 1000 ){
+				enter_set_goal();
 				//update the goal to the potentiometer value
 				exit_save_set_goal();
-
 			} else {
 				exit_set_goal();
 			}

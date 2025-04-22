@@ -9,6 +9,7 @@
 #include <stdint.h>  
 #include <stdio.h>
 #include <string.h> // For strcmp
+#include <stdbool.h> // for exiting set goal
 #include "steps.h" //For printing the data to the screen
 #include "usart.h" //For USART comminication 
 #include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
@@ -45,30 +46,33 @@ static print_info_t state_info[NUM_STATES] = {
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
-static uint8_t set_goal_count = 0;
+static bool bool_set_goal = false;
 void enter_set_goal(void) { 
 	// enters the set get state when the joystick is pressed 
 	if (current_state == STATE_GOAL_PROGRESS) {
+		bool_set_goal = false;
 		current_state = SET_GOAL;
-	}
-	if (current_state == SET_GOAL) {
-		set_goal_count +=1;
 	}
 }
 void exit_save_set_goal(void) {
 	// joystick has been held for longer than 1s so update the goal
-	if (current_state == SET_GOAL && set_goal_count > 1) {
-		current_state = STATE_GOAL_PROGRESS;
-		uint16_t new_goal = get_potentiometer_position();
-		set_step_goal(new_goal);
-		set_goal_count = 0;
+
+	if (current_state == SET_GOAL) {
+		if (bool_set_goal) {
+			current_state = STATE_GOAL_PROGRESS;
+			uint16_t new_goal = get_potentiometer_position();
+			set_step_goal(new_goal);
+		}
+		bool_set_goal = true;
 	}
 }
 void exit_set_goal(void) {
 	// exit goal state, joystick hasn't been held for over a second
-	if (current_state == SET_GOAL && set_goal_count > 1) {
-		current_state = STATE_GOAL_PROGRESS;
-		set_goal_count = 0;
+	if (current_state == SET_GOAL) {
+		if (bool_set_goal) {
+			current_state = STATE_GOAL_PROGRESS;
+		}
+		bool_set_goal = true;
 	}
 }
 // -------------------------------------------------------------------------
