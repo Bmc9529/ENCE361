@@ -13,7 +13,7 @@
 #include "usart.h" //For USART comminication 
 #include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
 #include "adc_manager.h" // to set the new goal from the potentiometer
-// #include "screen.h" //Writes data to the screen
+//#include "screen.h"
 
 
 // State definition
@@ -140,21 +140,33 @@ static char x_buffer[40] = {0};
 
 // ----------------------------WRITING TO SCREEN------------------------------------
 print_lines_t parse_current_state(void) {
-	// do maths for when the distance travelled is in kms
-	if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
-		uint8_t m_rounded = (state_info[current_state].get_value() % 1000)/10;
-		uint8_t km = state_info[current_state].get_value()/1000;
+	if (current_state < NUM_STATES) {
+		// do maths for when the distance travelled is in kms
+		if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
+			uint8_t m_rounded = (state_info[current_state].get_value() % 1000)/10;
+			uint8_t km = state_info[current_state].get_value()/1000;
+			memset(x_buffer, 0, sizeof(x_buffer));
+			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u.%02u %s", state_info[current_state].title,km, m_rounded, state_info[current_state].unit);
+			return parse_lines(x_buffer);
+			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+
+		// otherwise just return the line as normal
+		} else {
+			memset(x_buffer, 0, sizeof(x_buffer));
+			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);
+			return parse_lines(x_buffer);
+			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+		}
+	} else if (current_state == SET_GOAL){
 		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u.%02u %s", state_info[current_state].title,km, m_rounded, state_info[current_state].unit);
+		snprintf(x_buffer, sizeof(x_buffer), "New Goal:\n%u",get_potentiometer_position());
 		return parse_lines(x_buffer);
-		//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-	
-	// otherwise just return the line as normal
+	} else if (current_state == TEST) {
+		memset(x_buffer, 0, sizeof(x_buffer));
+		snprintf(x_buffer, sizeof(x_buffer), "TEST");
+		return parse_lines(x_buffer);
 	} else {
-		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);
-		return parse_lines(x_buffer);
-		//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+		return parse_lines("Not a State");
 	}
 }
 

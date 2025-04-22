@@ -5,6 +5,7 @@
  *      Author: bmc200
  */
 #include "button_manager.h"
+#include <stdbool.h> // For true false of joystick_pressed
 #include "buttons.h" // For buttons update and dealing with buttons
 #include "gpio.h" // Uses HAL_GetTick() for timing pressing
 #include "steps.h" // For incrementing the steps (set_current_steps/get_current_steps)
@@ -22,6 +23,7 @@ void button_task_init(void){
 static uint8_t buzzer_timer = 0;
 
 static uint32_t get_start_ticks = 0;
+static uint32_t joystick_pressed = 0;
 
 
 static uint8_t usart_toggle = 0;
@@ -33,6 +35,8 @@ uint8_t get_usart_toggle(void){
 void button_task_execute(void) {
 //	####################################### THIS IS FOR TESTING UNCOMMENT OR DELTE IF NOT NEEDED #####
 //	char x_buffer[30] = {0};
+//	snprintf(x_buffer, sizeof(x_buffer), "Something\r\n");
+//	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 // ###################################################################################################
 
 	if (buzzer_timer > 32) {
@@ -74,7 +78,9 @@ void button_task_execute(void) {
 	switch (buttons_checkButton(JOYSTICK)) {
 		case PUSHED:
 			//ENTER GOAL SET STATE
+			get_start_ticks = HAL_GetTick();
 			enter_set_goal();
+			joystick_pressed = 1;
 			break;
 
 		case RELEASED:
