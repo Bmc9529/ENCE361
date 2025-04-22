@@ -29,7 +29,7 @@ uint8_t get_usart_toggle(void){
 
 void button_task_execute(void) {
 //	####################################### THIS IS FOR TESTING UNCOMMENT OR DELTE IF NOT NEEDED #####
-	char x_buffer[30] = {0};
+//	char x_buffer[30] = {0};
 // ###################################################################################################
 
 	if (buzzer_timer > 32) {
@@ -71,24 +71,17 @@ void button_task_execute(void) {
 	switch (buttons_checkButton(JOYSTICK)) {
 		case PUSHED:
 			//ENTER GOAL SET STATE
-			get_start_ticks = HAL_GetTick();
-			snprintf(x_buffer, sizeof(x_buffer), "PUSHEWD\r\n");
-			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-//			enter_set_goal();
+			enter_set_goal();
 			break;
 
 		case RELEASED:
 			// CHECK WHETHER BUTTON HAS BEEN HELD FOR >1s THEN UPDATE GOAL
 			if (HAL_GetTick() >= get_start_ticks + 1000 ){
 				//update the goal to the potentiometer value
-				snprintf(x_buffer, sizeof(x_buffer), "Release long\r\n");
-				HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-//				exit_save_set_goal();
+				exit_save_set_goal();
 
 			} else {
-				snprintf(x_buffer, sizeof(x_buffer), "Release short\r\n");
-				HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-//				exit_set_goal();
+				exit_set_goal();
 			}
 			break;
 
