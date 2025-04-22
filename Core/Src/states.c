@@ -6,15 +6,17 @@
  */
 
 #include "states.h"
-#include <stdint.h>
+#include <stdint.h>  
 #include <stdio.h>
-#include "steps.h"
-#include "usart.h"
-#include "joystick_manager.h"
-#include "adc_manager.h"
-#include "print.h"
+#include <string.h> // For strcmp
+#include "steps.h" //For printing the data to the screen
+#include "usart.h" //For USART comminication 
+#include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
+#include "adc_manager.h" // to set the new goal from the potentiometer
+// #include "screen.h" //Writes data to the screen
 
 
+// State definition
 typedef enum {
     STATE_CURRENT_STEPS,
     STATE_GOAL_PROGRESS,
@@ -24,7 +26,7 @@ typedef enum {
 	TEST
 } state_t;
 
-
+// State names 
 const char* state_names[NUM_STATES] = {
     "STATE_CURRENT_STEPS",
     "STATE_GOAL_PROGRESS",
@@ -35,6 +37,7 @@ const char* state_names[NUM_STATES] = {
 static state_t current_state = STATE_CURRENT_STEPS;  // Start from current steps state
 
 static print_info_t state_info[NUM_STATES] = {
+	// holds the states, their values and default units
     {"Current Steps", get_current_steps, "steps"},
     {"Goal Percentage", get_current_percentage, "%"},
     {"Current Distance", get_current_m, "km"}
@@ -42,12 +45,14 @@ static print_info_t state_info[NUM_STATES] = {
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
-void enter_set_goal(void) {
+void enter_set_goal(void) { 
+	// enters the set get state when the joystick is pressed 
 	if (current_state == STATE_GOAL_PROGRESS) {
 		current_state = SET_GOAL;
 	}
 }
 void exit_save_set_goal(void) {
+	// joystick has been held for longer than 1s so update the goal
 	if (current_state == SET_GOAL) {
 		current_state = STATE_GOAL_PROGRESS;
 		uint16_t new_goal = get_potentiometer_position();
@@ -55,6 +60,7 @@ void exit_save_set_goal(void) {
 	}
 }
 void exit_set_goal(void) {
+	// exit goal state, joystick hasn't been held for over a second
 	if (current_state == SET_GOAL) {
 		current_state = STATE_GOAL_PROGRESS;
 	}
@@ -74,10 +80,12 @@ void exit_test(void) {
 
 // ------------------------- NORMAL STATE OPERATION ---------------------
 void change_state_forward(void) {
+	// moves the state up the list of states
     current_state = (current_state + 1) % NUM_STATES;
 }
 
 void change_state_backward(void) {
+		// moves the state down the list of states
     current_state = (current_state - 1 + NUM_STATES) % NUM_STATES;
 }
 
@@ -94,7 +102,7 @@ void change_unit(void) {
 		}
 
     } else if (current_state == STATE_DISTANCE_TRAVELLED) {
-        // Toggle between kilometers and miles
+        // Toggle between kilometers and yards
         if (strcmp(state_info[current_state].unit, "km") == 0) {
         	state_info[current_state].unit = "yd";
         	state_info[current_state].get_value = get_current_steps;
@@ -104,8 +112,12 @@ void change_unit(void) {
         }
     }
 }
+// -------------------------------------------------------------------------
 
+
+//--------------------------- JOYSTICK INPUTS -------------------------------
 void state_task_execute(void) {
+	// changes the states depending on which way the joystick has been moved
 	if (current_state < NUM_STATES) {
 		if (left_percentage() > 49) {
 			change_state_backward();
@@ -124,11 +136,11 @@ void state_task_execute(void) {
 
 // -------------------------------------------------------------------------
 
-
-
 static char x_buffer[40] = {0};
 
+// ----------------------------WRITING TO SCREEN------------------------------------
 print_lines_t parse_current_state(void) {
+	// do maths for when the distance travelled is in kms
 	if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
 		uint8_t m_rounded = (state_info[current_state].get_value() % 1000)/10;
 		uint8_t km = state_info[current_state].get_value()/1000;
@@ -136,7 +148,8 @@ print_lines_t parse_current_state(void) {
 		snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u.%02u %s", state_info[current_state].title,km, m_rounded, state_info[current_state].unit);
 		return parse_lines(x_buffer);
 		//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-
+	
+	// otherwise just return the line as normal
 	} else {
 		memset(x_buffer, 0, sizeof(x_buffer));
 		snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);

@@ -5,12 +5,13 @@
  *      Author: bmc200
  */
 
-#include "buzzer.h"
+#include "buzzer.h" //Controls the buzzer
 #include "steps.h"
 
 #define MAX_GOAL 15000
 #define MIN_GOAL 500
 
+// default values
 static uint16_t step_goal = 1000;
 static uint16_t current_steps = 0;
 
@@ -24,7 +25,7 @@ void set_step_goal(uint16_t steps) {
 		step_goal = steps;
 	}
 }
-
+// Handling for setting current steps and running buzzer
 void set_current_steps(uint16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
@@ -50,6 +51,7 @@ uint16_t get_current_percentage(void) {
 	return (current_steps * 100)/step_goal;
 }
 
+// converts yards into meters
 uint16_t get_current_m(void) {
 	return (current_steps * 1143 + 625) / 1250;
 }
