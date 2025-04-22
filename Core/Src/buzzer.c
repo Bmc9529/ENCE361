@@ -6,8 +6,7 @@
  */
 
 #include "buzzer.h"
-#include "gpio.h"
-#include "tim.h"
+#include "tim.h" // For htim16 and TIM_CHANNEL_1 defines, as well as PWM control
 
 void buzzer_execute(void){
 	HAL_TIM_PWM_Start(&htim16, TIM_CHANNEL_1);

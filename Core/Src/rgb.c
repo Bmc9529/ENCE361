@@ -8,7 +8,6 @@
 #include <stdbool.h>
 
 #include "rgb.h"
-#include "main.h"
 #include "gpio.h"
 
 typedef struct

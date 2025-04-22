@@ -7,8 +7,9 @@
 
 
 #include "joystick_manager.h"
-#include "adc_manager.h"
+#include "adc_manager.h" // To get the raw adc values
 
+// Note up and right decreases y and x adc values
 #define RIGHT_BAND 2255
 #define RIGHT_MIN 480
 #define LEFT_BAND 2400
