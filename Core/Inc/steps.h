@@ -8,7 +8,7 @@
 #ifndef INC_STEPS_H_
 #define INC_STEPS_H_
 
-#include <stdint.h>
+#include <stdint.h> // For uint16_t
 
 // Setter Functions
 void set_step_goal(uint16_t steps);
