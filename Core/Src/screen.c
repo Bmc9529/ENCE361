@@ -43,10 +43,11 @@ void screen_task_execute(void){
 
 	if (get_usart_toggle()){
 		char x_buffer[11] = {0};
-		char y_buffer[11] = {0};
 		snprintf(x_buffer, sizeof(x_buffer), "X: %4u\r\n", get_joystick_x_pos());
-		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", get_joystick_y_pos());
 		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+
+		char y_buffer[11] = {0};
+		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", get_joystick_y_pos());
 		HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
 	}
 }

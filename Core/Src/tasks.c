@@ -61,10 +61,12 @@ void pacer_execute(void){
 		adc_task_execute();
 		adcTaskNextRun += ADC_TASK_PERIOD_TICKS;
 	}
+
 	if (ticks > screenTaskNextRun) {
 		screen_task_execute();
 		screenTaskNextRun += SCREEN_TASK_PERIOD_TICKS;
 	}
+
 	if (ticks > stateTaskNextRun) {
 		state_task_execute();
 		stateTaskNextRun += STATE_TASK_PERIOD_TICKS;
