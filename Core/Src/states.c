@@ -13,7 +13,8 @@
 #include "steps.h" //For printing the data to the screen
 #include "usart.h" //For USART comminication 
 #include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
-#include "adc_manager.h" // to set the new goal from the potentiometer
+#include "pot_manager.h" // to set the new goal from the potentiometer
+#include "print.h" // For line length and max lines
 //#include "screen.h"
 
 
@@ -54,14 +55,37 @@ void enter_set_goal(void) {
 		current_state = SET_GOAL;
 	}
 }
+
+uint16_t percentage_to_steps(uint8_t percentage) {
+    // Clamp percentage to 0-100, clamps for any user input as pot manager already clamps
+    if (percentage > 100) {
+        percentage = 100;
+    }
+
+    // Calculate raw mapped value between MIN and MAX
+    uint32_t value = MIN_GOAL + ((MAX_GOAL - MIN_GOAL) * percentage + 50) / 100; // Adding 50 for rounding
+
+    // Round to nearest STEP_SIZE
+    value = ((value + (STEP_SIZE / 2)) / STEP_SIZE) * STEP_SIZE;
+
+    // Clamp result to MIN-MAX again after rounding
+    if (value < MIN_GOAL) {
+        value = MIN_GOAL;
+    } else if (value > MAX_GOAL) {
+        value = MAX_GOAL;
+    }
+
+    return (uint16_t)value;
+}
+
+
 void exit_save_set_goal(void) {
 	// joystick has been held for longer than 1s so update the goal
 
 	if (current_state == SET_GOAL) {
 		if (bool_set_goal) {
 			current_state = STATE_GOAL_PROGRESS;
-			uint16_t new_goal = get_potentiometer_position();
-			set_step_goal(new_goal);
+			set_step_goal(percentage_to_steps(get_pot_percentage()));
 		}
 		bool_set_goal = true;
 	}
@@ -146,7 +170,7 @@ void state_task_execute(void) {
 
 // -------------------------------------------------------------------------
 
-static char x_buffer[40] = {0};
+static char x_buffer[LINE_BUF * MAX_LINES] = {0};
 
 // ----------------------------WRITING TO SCREEN------------------------------------
 print_lines_t parse_current_state(void) {
@@ -167,14 +191,17 @@ print_lines_t parse_current_state(void) {
 			return parse_lines(x_buffer);
 			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 		}
+
 	} else if (current_state == SET_GOAL){
 		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "Current Goal:\n%u steps\nNew Goal:\n%u",get_step_goal(),get_potentiometer_position());
+		snprintf(x_buffer, sizeof(x_buffer), "Current Goal:\n%u steps\nNew Goal:\n%u",get_step_goal(),percentage_to_steps(get_pot_percentage()));
 		return parse_lines(x_buffer);
+
 	} else if (current_state == TEST) {
 		memset(x_buffer, 0, sizeof(x_buffer));
 		snprintf(x_buffer, sizeof(x_buffer), "TEST");
 		return parse_lines(x_buffer);
+
 	} else {
 		return parse_lines("Not a State");
 	}

@@ -10,6 +10,10 @@
 
 #include <stdint.h> // For uint16_t
 
+#define MAX_GOAL 15000
+#define MIN_GOAL 500
+#define STEP_SIZE 500
+
 // Setter Functions
 void set_step_goal(uint16_t steps);
 void set_current_steps(uint16_t steps);
