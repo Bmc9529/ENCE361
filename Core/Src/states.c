@@ -150,19 +150,41 @@ void change_unit(void) {
 
 
 //--------------------------- JOYSTICK INPUTS -------------------------------
+static bool changed_state_right = false;
+static bool changed_state_left = false;
+static bool changed_unit = false;
+
 void state_task_execute(void) {
 	// changes the states depending on which way the joystick has been moved
 	if (current_state < NUM_STATES) {
-		if (left_percentage() > 49) {
-			change_state_backward();
+		if (right_percentage() > 74) {
+			if (!changed_state_right) {
+				changed_state_right = true;
+				change_state_forward();
+			}
+
+		} else {
+			changed_state_right = false;
 		}
 
-		if (right_percentage() > 49) {
-			change_state_forward();
+		if (left_percentage() > 74) {
+			if (!changed_state_left) {
+				changed_state_left = true;
+				change_state_backward();
+			}
+
+		} else {
+			changed_state_left = false;
 		}
 
-		if (up_percentage() > 49) {
-			change_unit();
+		if (up_percentage() > 74) {
+			if (!changed_unit) {
+				changed_unit = true;
+				change_unit();
+			}
+
+		} else {
+			changed_unit = false;
 		}
 	}
 
