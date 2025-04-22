@@ -5,7 +5,6 @@
  *      Author: bmc200
  */
 #include "button_manager.h"
-#include <stdbool.h> // For true false of joystick_pressed
 #include "buttons.h" // For buttons update and dealing with buttons
 #include "gpio.h" // Uses HAL_GetTick() for timing pressing
 #include "steps.h" // For incrementing the steps (set_current_steps/get_current_steps)
@@ -23,7 +22,6 @@ void button_task_init(void){
 static uint8_t buzzer_timer = 0;
 
 static uint32_t get_start_ticks = 0;
-static uint32_t joystick_pressed = 0;
 
 
 static uint8_t usart_toggle = 0;
@@ -80,7 +78,6 @@ void button_task_execute(void) {
 			//ENTER GOAL SET STATE
 			get_start_ticks = HAL_GetTick();
 			enter_set_goal();
-			joystick_pressed = 1;
 			break;
 
 		case RELEASED:

@@ -39,30 +39,36 @@ static state_t current_state = STATE_CURRENT_STEPS;  // Start from current steps
 static print_info_t state_info[NUM_STATES] = {
 	// holds the states, their values and default units
     {"Current Steps", get_current_steps, "steps"},
-    {"Goal Percentage", get_current_percentage, "%"},
+    {"Goal Progress", get_current_percentage, "%"},
     {"Current Distance", get_current_m, "km"}
 };
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
+static uint8_t set_goal_count = 0;
 void enter_set_goal(void) { 
 	// enters the set get state when the joystick is pressed 
 	if (current_state == STATE_GOAL_PROGRESS) {
 		current_state = SET_GOAL;
 	}
+	if (current_state == SET_GOAL) {
+		set_goal_count +=1;
+	}
 }
 void exit_save_set_goal(void) {
 	// joystick has been held for longer than 1s so update the goal
-	if (current_state == SET_GOAL) {
+	if (current_state == SET_GOAL && set_goal_count > 1) {
 		current_state = STATE_GOAL_PROGRESS;
 		uint16_t new_goal = get_potentiometer_position();
 		set_step_goal(new_goal);
+		set_goal_count = 0;
 	}
 }
 void exit_set_goal(void) {
 	// exit goal state, joystick hasn't been held for over a second
-	if (current_state == SET_GOAL) {
+	if (current_state == SET_GOAL && set_goal_count > 1) {
 		current_state = STATE_GOAL_PROGRESS;
+		set_goal_count = 0;
 	}
 }
 // -------------------------------------------------------------------------
@@ -159,7 +165,7 @@ print_lines_t parse_current_state(void) {
 		}
 	} else if (current_state == SET_GOAL){
 		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "New Goal:\n%u",get_potentiometer_position());
+		snprintf(x_buffer, sizeof(x_buffer), "Current Goal:\n%u steps\nNew Goal:\n%u",get_step_goal(),get_potentiometer_position());
 		return parse_lines(x_buffer);
 	} else if (current_state == TEST) {
 		memset(x_buffer, 0, sizeof(x_buffer));
