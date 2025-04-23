@@ -47,10 +47,19 @@ static print_info_t state_info[NUM_STATES] = {
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
+static set_goal_check = false;
+void start_set_goal_check(void) {
+	if (current_state == STATE_GOAL_PROGRESS) {
+		set_goal_check = true;
+	} else {
+		set_goal_check = false;
+	}
+}
+
 static bool bool_set_goal = false;
 void enter_set_goal(void) { 
 	// enters the set get state when the joystick is pressed 
-	if (current_state == STATE_GOAL_PROGRESS) {
+	if (current_state == STATE_GOAL_PROGRESS && set_goal_check) {
 		bool_set_goal = false;
 		current_state = SET_GOAL;
 	}

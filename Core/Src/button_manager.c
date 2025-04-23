@@ -76,6 +76,7 @@ void button_task_execute(void) {
 	switch (buttons_checkButton(JOYSTICK)) {
 		case PUSHED:
 			//ENTER GOAL SET STATE
+			start_set_goal_check();
 			get_start_ticks = HAL_GetTick();
 			break;
 

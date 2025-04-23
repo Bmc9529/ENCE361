@@ -10,6 +10,7 @@
 
 #include "print.h" // For print_lines_t and parsing lines
 
+void start_set_goal_check(void);
 void enter_set_goal(void);
 void exit_save_set_goal(void);
 void exit_set_goal(void);
