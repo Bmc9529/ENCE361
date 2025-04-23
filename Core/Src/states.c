@@ -111,11 +111,16 @@ void exit_set_goal(void) {
 // -------------------------------------------------------------------------
 
 // ------------------------ TEST STATE -------------------------------
-void enter_test(void) {
-    current_state = TEST;
-}
-void exit_test(void) {
-	current_state = STATE_CURRENT_STEPS;
+static state_t previous_state = STATE_CURRENT_STEPS;
+void toggle_test_state(void) {
+	if (current_state != SET_GOAL) {
+		if (current_state != TEST) {
+			previous_state = current_state;
+			current_state = TEST;
+		} else {
+			current_state = previous_state;
+		}
+	}
 }
 
 // -------------------------------------------------------------------------
