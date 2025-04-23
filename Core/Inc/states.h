@@ -15,12 +15,13 @@ void enter_set_goal(void);
 void exit_save_set_goal(void);
 void exit_set_goal(void);
 
-void enter_test(void);
-void exit_test(void);
+void toggle_test_state(void);
 
 void change_state_forward(void);
 void change_state_backward(void);
 void change_unit(void);
+
+void increment_step(void);
 
 void state_task_execute(void);
 
