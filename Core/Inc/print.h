@@ -12,7 +12,7 @@
 #include <string.h> // for strlen() in parselines
 #include <stdint.h> // for uint
 
-#define MAX_LINES 3
+#define MAX_LINES 5
 #define LINE_LEN  18  // Visible characters
 #define LINE_BUF  (LINE_LEN + 1)  // +1 for null terminator
 
