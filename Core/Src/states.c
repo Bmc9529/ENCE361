@@ -230,7 +230,7 @@ print_lines_t parse_current_state(void) {
 
 	} else if (current_state == TEST) {
 		memset(x_buffer, 0, sizeof(x_buffer));
-		snprintf(x_buffer, sizeof(x_buffer), "TEST");
+		snprintf(x_buffer, sizeof(x_buffer), "TEST STATE\nSteps:%5u", get_current_steps());
 		return parse_lines(x_buffer);
 
 	} else {
