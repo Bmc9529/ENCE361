@@ -8,6 +8,7 @@
 #ifndef INC_BUTTON_MANAGER_H_
 #define INC_BUTTON_MANAGER_H_
 
+#include <stdint.h> // for uin8_t
 
 void button_task_init(void);
 void button_task_execute(void);

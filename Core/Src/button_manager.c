@@ -4,48 +4,122 @@
  *  Created on: Mar 7, 2025
  *      Author: bmc200
  */
-#include "buttons.h"
-#include "rgb.h"
-#include "usart.h"
-#include "tim.h"
-#include "pwm.h"
-#include "steps.h"
+#include "button_manager.h"
+#include "buttons.h" // For buttons update and dealing with buttons
+#include "gpio.h" // Uses HAL_GetTick() for timing pressing
+#include "steps.h" // For incrementing the steps (set_current_steps/get_current_steps)
+#include "buzzer.h" // To turn on and off the buzzer after presses
+#include "states.h" // For entering and exiting set_goal states
+
+// ######## TESTING INCLUDES ##############
+#include "usart.h" // For sending UART packages for testing data.
+// ########################################
 
 void button_task_init(void){
-	rgb_colour_all_on();
-	HAL_TIM_PWM_Start(&htim2,TIM_CHANNEL_3);
 	buttons_init();
 }
 
-static uint8_t usart_toggle = 0;
+static uint8_t buzzer_timer = 0;
 
+static uint32_t get_start_ticks = 0;
+
+
+static uint8_t usart_toggle = 0;
 uint8_t get_usart_toggle(void){
 	return usart_toggle;
 }
 
+
 void button_task_execute(void) {
+//	####################################### THIS IS FOR TESTING UNCOMMENT OR DELTE IF NOT NEEDED #####
+//	char x_buffer[30] = {0};
+//	snprintf(x_buffer, sizeof(x_buffer), "Something\r\n");
+//	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+// ###################################################################################################
+
+	if (buzzer_timer > 32) {
+		buzzer_stop();
+	}
+	buzzer_timer += 1;
 
 	buttons_update();
-	if (buttons_checkButton(UP) == PUSHED){
-		uint8_t duty_cycle = pwm_getDutyCycle(&htim2, TIM_CHANNEL_3) + 10;
-		if (duty_cycle > 100) {
-			duty_cycle = 0;
-		}
-		pwm_setDutyCycle(&htim2, TIM_CHANNEL_3, duty_cycle);
-		set_current_steps(get_current_steps() + 80);
+
+	switch (buttons_checkButton(UP)) {
+		case PUSHED:
+			buzzer_timer = 0;
+			set_current_steps(get_current_steps() + 80);
+			break;
+
+		case RELEASED:
+			break;
+
+		case NO_CHANGE:
+			break;
 	}
 
-	if (buttons_checkButton(DOWN) == PUSHED){
-		usart_toggle = !usart_toggle;
+	switch (buttons_checkButton(DOWN)) {
+		// ################### NEED TO ADD TEST MODE CASE HERE #################
+
+		//must be able to enter at any time no matter what
+		case PUSHED:
+			usart_toggle = !usart_toggle;
+			break;
+
+		case RELEASED:
+			// code to see whether there was a double click
+			break;
+
+		case NO_CHANGE:
+			break;
 	}
 
-	if (buttons_checkButton(RIGHT) == PUSHED){
-		rgb_led_toggle(RGB_RIGHT);
+	switch (buttons_checkButton(JOYSTICK)) {
+		case PUSHED:
+			//ENTER GOAL SET STATE
+			start_set_goal_check();
+			get_start_ticks = HAL_GetTick();
+			break;
+
+		case RELEASED:
+			// CHECK WHETHER BUTTON HAS BEEN HELD FOR >1s THEN UPDATE GOAL
+			if (HAL_GetTick() >= get_start_ticks + 1000 ){
+				enter_set_goal();
+				//update the goal to the potentiometer value
+				exit_save_set_goal();
+			} else {
+				exit_set_goal();
+			}
+			break;
+
+		case NO_CHANGE:
+			break;
 	}
 
-	if ((buttons_checkButton(LEFT) == PUSHED)){
-		rgb_led_toggle(RGB_LEFT);
-	}
+	//------------------------UNUSED BUTTONS--------------------------------
+//	switch (buttons_checkButton(LEFT)) {
+//			case PUSHED:
+//				break;
+//
+//			case RELEASED:
+//				break;
+//
+//			case NO_CHANGE:
+//				break;
+//		}
+//
+//
+//	switch (buttons_checkButton(RIGHT)) {
+//			case PUSHED:
+//				break;
+//
+//			case RELEASED:
+//				break;
+//
+//			case NO_CHANGE:
+//				break;
+//		}
 }
+
+
 
 

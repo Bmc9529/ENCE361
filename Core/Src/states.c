@@ -1,0 +1,241 @@
+/*
+ * states.c
+ *
+ *  Created on: Apr 21, 2025
+ *      Author: bmc200
+ */
+
+#include "states.h"
+#include <stdint.h>  
+#include <stdio.h>
+#include <string.h> // For strcmp
+#include <stdbool.h> // for exiting set goal
+#include "steps.h" //For printing the data to the screen
+#include "usart.h" //For USART comminication 
+#include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
+#include "pot_manager.h" // to set the new goal from the potentiometer
+#include "print.h" // For line length and max lines
+//#include "screen.h"
+
+
+// State definition
+typedef enum {
+    STATE_CURRENT_STEPS,
+    STATE_GOAL_PROGRESS,
+    STATE_DISTANCE_TRAVELLED,
+    NUM_STATES,
+	SET_GOAL,
+	TEST
+} state_t;
+
+// State names 
+const char* state_names[NUM_STATES] = {
+    "STATE_CURRENT_STEPS",
+    "STATE_GOAL_PROGRESS",
+    "STATE_DISTANCE_TRAVELLED"
+};
+
+// ---------------------- DEFAULT CONFIGS --------------------------------
+static state_t current_state = STATE_CURRENT_STEPS;  // Start from current steps state
+
+static print_info_t state_info[NUM_STATES] = {
+	// holds the states, their values and default units
+    {"Current Steps", get_current_steps, "steps"},
+    {"Goal Progress", get_current_percentage, "%"},
+    {"Current Distance", get_current_m, "km"}
+};
+// ------------------------------------------------------------------------
+
+// ----------------------- SET GOAL ---------------------------------------
+static set_goal_check = false;
+void start_set_goal_check(void) {
+	if (current_state == STATE_GOAL_PROGRESS) {
+		set_goal_check = true;
+	} else {
+		set_goal_check = false;
+	}
+}
+
+static bool bool_set_goal = false;
+void enter_set_goal(void) { 
+	// enters the set get state when the joystick is pressed 
+	if (current_state == STATE_GOAL_PROGRESS && set_goal_check) {
+		bool_set_goal = false;
+		current_state = SET_GOAL;
+	}
+}
+
+uint16_t percentage_to_steps(uint8_t percentage) {
+    // Clamp percentage to 0-100, clamps for any user input as pot manager already clamps
+    if (percentage > 100) {
+        percentage = 100;
+    }
+
+    // Calculate raw mapped value between MIN and MAX
+    uint32_t value = MIN_GOAL + ((MAX_GOAL - MIN_GOAL) * percentage + 50) / 100; // Adding 50 for rounding
+
+    // Round to nearest STEP_SIZE
+    value = ((value + (STEP_SIZE / 2)) / STEP_SIZE) * STEP_SIZE;
+
+    // Clamp result to MIN-MAX again after rounding
+    if (value < MIN_GOAL) {
+        value = MIN_GOAL;
+    } else if (value > MAX_GOAL) {
+        value = MAX_GOAL;
+    }
+
+    return (uint16_t)value;
+}
+
+
+void exit_save_set_goal(void) {
+	// joystick has been held for longer than 1s so update the goal
+
+	if (current_state == SET_GOAL) {
+		if (bool_set_goal) {
+			current_state = STATE_GOAL_PROGRESS;
+			set_step_goal(percentage_to_steps(get_pot_percentage()));
+		}
+		bool_set_goal = true;
+	}
+}
+void exit_set_goal(void) {
+	// exit goal state, joystick hasn't been held for over a second
+	if (current_state == SET_GOAL) {
+		if (bool_set_goal) {
+			current_state = STATE_GOAL_PROGRESS;
+		}
+		bool_set_goal = true;
+	}
+}
+// -------------------------------------------------------------------------
+
+// ------------------------ TEST STATE -------------------------------
+void enter_test(void) {
+    current_state = TEST;
+}
+void exit_test(void) {
+	current_state = STATE_CURRENT_STEPS;
+}
+
+// -------------------------------------------------------------------------
+
+
+// ------------------------- NORMAL STATE OPERATION ---------------------
+void change_state_forward(void) {
+	// moves the state up the list of states
+    current_state = (current_state + 1) % NUM_STATES;
+}
+
+void change_state_backward(void) {
+		// moves the state down the list of states
+    current_state = (current_state - 1 + NUM_STATES) % NUM_STATES;
+}
+
+void change_unit(void) {
+    // Change the units for the current state
+    if (current_state == STATE_CURRENT_STEPS) {
+        // Toggle between number of steps and percentage of goal
+        if (strcmp(state_info[current_state].unit, "steps") == 0) {
+        	state_info[current_state].unit = "%";
+        	state_info[current_state].get_value = get_current_percentage;
+		} else {
+			state_info[current_state].unit = "steps";
+			state_info[current_state].get_value = get_current_steps;
+		}
+
+    } else if (current_state == STATE_DISTANCE_TRAVELLED) {
+        // Toggle between kilometers and yards
+        if (strcmp(state_info[current_state].unit, "km") == 0) {
+        	state_info[current_state].unit = "yd";
+        	state_info[current_state].get_value = get_current_steps;
+        } else {
+        	state_info[current_state].unit = "km";
+        	state_info[current_state].get_value = get_current_m;
+        }
+    }
+}
+// -------------------------------------------------------------------------
+
+
+//--------------------------- JOYSTICK INPUTS -------------------------------
+static bool changed_state_right = false;
+static bool changed_state_left = false;
+static bool changed_unit = false;
+
+void state_task_execute(void) {
+	// changes the states depending on which way the joystick has been moved
+	if (current_state < NUM_STATES) {
+		if (right_percentage() > 74) {
+			if (!changed_state_right) {
+				changed_state_right = true;
+				change_state_forward();
+			}
+
+		} else {
+			changed_state_right = false;
+		}
+
+		if (left_percentage() > 74) {
+			if (!changed_state_left) {
+				changed_state_left = true;
+				change_state_backward();
+			}
+
+		} else {
+			changed_state_left = false;
+		}
+
+		if (up_percentage() > 74) {
+			if (!changed_unit) {
+				changed_unit = true;
+				change_unit();
+			}
+
+		} else {
+			changed_unit = false;
+		}
+	}
+
+}
+
+// -------------------------------------------------------------------------
+
+static char x_buffer[LINE_BUF * MAX_LINES] = {0};
+
+// ----------------------------WRITING TO SCREEN------------------------------------
+print_lines_t parse_current_state(void) {
+	if (current_state < NUM_STATES) {
+		// do maths for when the distance travelled is in kms
+		if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
+			uint8_t m_rounded = (state_info[current_state].get_value() % 1000)/10;
+			uint8_t km = state_info[current_state].get_value()/1000;
+			memset(x_buffer, 0, sizeof(x_buffer));
+			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u.%02u %s", state_info[current_state].title,km, m_rounded, state_info[current_state].unit);
+			return parse_lines(x_buffer);
+			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+
+		// otherwise just return the line as normal
+		} else {
+			memset(x_buffer, 0, sizeof(x_buffer));
+			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);
+			return parse_lines(x_buffer);
+			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+		}
+
+	} else if (current_state == SET_GOAL){
+		memset(x_buffer, 0, sizeof(x_buffer));
+		snprintf(x_buffer, sizeof(x_buffer), "Current Goal:\n%u steps\nNew Goal:\n%u",get_step_goal(),percentage_to_steps(get_pot_percentage()));
+		return parse_lines(x_buffer);
+
+	} else if (current_state == TEST) {
+		memset(x_buffer, 0, sizeof(x_buffer));
+		snprintf(x_buffer, sizeof(x_buffer), "TEST");
+		return parse_lines(x_buffer);
+
+	} else {
+		return parse_lines("Not a State");
+	}
+}
+
+
