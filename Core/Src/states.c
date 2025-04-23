@@ -169,7 +169,6 @@ void increment_step(void) {
 	}
 }
 
-
 //--------------------------- JOYSTICK INPUTS -------------------------------
 static bool changed_state_right = false;
 static bool changed_state_left = false;
