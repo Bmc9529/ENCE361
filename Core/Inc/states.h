@@ -21,6 +21,8 @@ void change_state_forward(void);
 void change_state_backward(void);
 void change_unit(void);
 
+void increment_step(void);
+
 void state_task_execute(void);
 
 print_lines_t parse_current_state(void);

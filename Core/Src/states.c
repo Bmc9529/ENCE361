@@ -162,6 +162,13 @@ void change_unit(void) {
 }
 // -------------------------------------------------------------------------
 
+// -------------------------- STEP INCREMENT -------------------------------
+void increment_step(void) {
+	if (current_state < NUM_STATES) {
+		set_current_steps(get_current_steps() + 80);
+	}
+}
+
 
 //--------------------------- JOYSTICK INPUTS -------------------------------
 static bool changed_state_right = false;

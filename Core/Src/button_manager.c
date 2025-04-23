@@ -50,7 +50,7 @@ void button_task_execute(void) {
 	switch (buttons_checkButton(UP)) {
 		case PUSHED:
 			buzzer_timer = 0;
-			set_current_steps(get_current_steps() + 80);
+			increment_step();
 			break;
 
 		case RELEASED:
