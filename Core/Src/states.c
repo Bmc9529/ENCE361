@@ -6,7 +6,6 @@
  */
 
 #include "states.h"
-#include <stdint.h>  
 #include <stdio.h>
 #include <string.h> // For strcmp
 #include <stdbool.h> // for exiting set goal
@@ -47,7 +46,7 @@ static print_info_t state_info[NUM_STATES] = {
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
-static set_goal_check = false;
+static bool set_goal_check = false;
 void start_set_goal_check(void) {
 	if (current_state == STATE_GOAL_PROGRESS) {
 		set_goal_check = true;
@@ -123,6 +122,18 @@ void toggle_test_state(void) {
 	}
 }
 
+void test_task_execute(void) {
+	uint8_t up_pct = up_percentage();
+	uint8_t down_pct = down_percentage();
+
+	if (up_pct) {
+		up_pct*10;
+	} else if (down_pct) {
+		1+1;
+	}
+
+}
+
 // -------------------------------------------------------------------------
 
 
@@ -163,9 +174,9 @@ void change_unit(void) {
 // -------------------------------------------------------------------------
 
 // -------------------------- STEP INCREMENT -------------------------------
-void increment_step(void) {
+void increment_step(int16_t incrementation) {
 	if (current_state < NUM_STATES) {
-		set_current_steps(get_current_steps() + 80);
+		set_current_steps(get_current_steps() + incrementation);
 	}
 }
 
@@ -206,6 +217,8 @@ void state_task_execute(void) {
 		} else {
 			changed_unit = false;
 		}
+	} else if (current_state == TEST) {
+		test_task_execute();
 	}
 
 }

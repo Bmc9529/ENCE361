@@ -9,6 +9,7 @@
 #define INC_STATES_H_
 
 #include "print.h" // For print_lines_t and parsing lines
+#include <stdint.h>
 
 void start_set_goal_check(void);
 void enter_set_goal(void);
@@ -21,7 +22,7 @@ void change_state_forward(void);
 void change_state_backward(void);
 void change_unit(void);
 
-void increment_step(void);
+void increment_step(int16_t incrementation);
 
 void state_task_execute(void);
 
