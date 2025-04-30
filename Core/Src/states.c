@@ -54,7 +54,7 @@ void enter_set_goal(void) {
 	}
 }
 
-uint16_t percentage_to_steps(uint8_t percentage) {
+int16_t percentage_to_steps(uint8_t percentage) {
     // Clamp percentage to 0-100, clamps for any user input as pot manager already clamps
     if (percentage > 100) {
         percentage = 100;
@@ -73,7 +73,7 @@ uint16_t percentage_to_steps(uint8_t percentage) {
         value = MAX_GOAL;
     }
 
-    return (uint16_t)value;
+    return (int16_t)value;
 }
 
 
