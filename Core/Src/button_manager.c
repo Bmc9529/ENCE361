@@ -21,7 +21,9 @@ void button_task_init(void){
 
 static uint8_t buzzer_timer = 0;
 
-static uint32_t get_start_ticks = 0;
+static uint32_t set_goal_ticks = 0;
+
+static uint16_t test_ticks = 40; //set to 40 so user can immediatly be quick about pressing it
 
 
 static uint8_t usart_toggle = 0;
@@ -37,17 +39,18 @@ void button_task_execute(void) {
 //	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 // ###################################################################################################
 
-	if (buzzer_timer > 32) {
+	if (buzzer_timer > 50) {
 		buzzer_stop();
 	}
 	buzzer_timer += 1;
+	test_ticks += 1;
 
 	buttons_update();
 
 	switch (buttons_checkButton(UP)) {
 		case PUSHED:
 			buzzer_timer = 0;
-			set_current_steps(get_current_steps() + 80);
+			increment_step(80, false);
 			break;
 
 		case RELEASED:
@@ -62,7 +65,12 @@ void button_task_execute(void) {
 
 		//must be able to enter at any time no matter what
 		case PUSHED:
-			usart_toggle = !usart_toggle;
+			if (test_ticks < 40){
+				toggle_test_state();
+				test_ticks = 40; // to avoid double pressing straight out
+			} else {
+				test_ticks = 0;
+			}
 			break;
 
 		case RELEASED:
@@ -77,12 +85,12 @@ void button_task_execute(void) {
 		case PUSHED:
 			//ENTER GOAL SET STATE
 			start_set_goal_check();
-			get_start_ticks = HAL_GetTick();
+			set_goal_ticks = HAL_GetTick();
 			break;
 
 		case RELEASED:
 			// CHECK WHETHER BUTTON HAS BEEN HELD FOR >1s THEN UPDATE GOAL
-			if (HAL_GetTick() >= get_start_ticks + 1000 ){
+			if (HAL_GetTick() >= set_goal_ticks + 1000 ){
 				enter_set_goal();
 				//update the goal to the potentiometer value
 				exit_save_set_goal();

@@ -9,11 +9,11 @@
 #include "steps.h"
 
 // default values
-static uint16_t step_goal = 1000;
-static uint16_t current_steps = 0;
+static int16_t step_goal = 1000;
+static int16_t current_steps = 0;
 
 // Setter Functions
-void set_step_goal(uint16_t steps) {
+void set_step_goal(int16_t steps) {
 	if (steps < MIN_GOAL) {
 		step_goal = MIN_GOAL;
 	} else if (steps > MAX_GOAL) {
@@ -23,7 +23,7 @@ void set_step_goal(uint16_t steps) {
 	}
 }
 // Handling for setting current steps and running buzzer
-void set_current_steps(uint16_t steps) {
+void set_current_steps(int16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
 	} else if (steps >= step_goal) {
@@ -36,19 +36,19 @@ void set_current_steps(uint16_t steps) {
 
 
 //Getter Functions
-uint16_t get_step_goal(void) {
+int16_t get_step_goal(void) {
 	return step_goal;
 }
 
-uint16_t get_current_steps(void) {
+int16_t get_current_steps(void) {
 	return current_steps;
 }
 
-uint16_t get_current_percentage(void) {
+int16_t get_current_percentage(void) {
 	return (current_steps * 100)/step_goal;
 }
 
 // converts yards into meters
-uint16_t get_current_m(void) {
+int16_t get_current_m(void) {
 	return (current_steps * 1143 + 625) / 1250;
 }
