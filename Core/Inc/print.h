@@ -24,7 +24,7 @@ typedef struct {
 
 typedef struct {
     char* title;                          // Name of the state (e.g., "Current Steps")
-    uint16_t (*get_value)(void);          // Function to get the value to display for this state
+    int16_t (*get_value)(void);          // Function to get the value to display for this state
     char* unit;                          // Units to display for this state (e.g., "steps", "meters")
 } print_info_t;
 

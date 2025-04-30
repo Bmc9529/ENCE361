@@ -19,9 +19,9 @@ void set_step_goal(int16_t steps);
 void set_current_steps(int16_t steps);
 
 //Getter Functions
-uint16_t get_step_goal(void);
-uint16_t get_current_steps(void);
-uint16_t get_current_percentage(void);
-uint16_t get_current_m(void); // Dont need a get yards as 1 step = 1 yard
+int16_t get_step_goal(void);
+int16_t get_current_steps(void);
+int16_t get_current_percentage(void);
+int16_t get_current_m(void); // Dont need a get yards as 1 step = 1 yard
 
 #endif /* INC_STEPS_H_ */
