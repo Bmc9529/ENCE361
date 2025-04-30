@@ -13,7 +13,7 @@ static uint16_t step_goal = 1000;
 static uint16_t current_steps = 0;
 
 // Setter Functions
-void set_step_goal(uint16_t steps) {
+void set_step_goal(int16_t steps) {
 	if (steps < MIN_GOAL) {
 		step_goal = MIN_GOAL;
 	} else if (steps > MAX_GOAL) {
@@ -23,7 +23,7 @@ void set_step_goal(uint16_t steps) {
 	}
 }
 // Handling for setting current steps and running buzzer
-void set_current_steps(uint16_t steps) {
+void set_current_steps(int16_t steps) {
 	if (steps < 0) {
 		current_steps = 0;
 	} else if (steps >= step_goal) {

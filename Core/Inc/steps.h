@@ -15,8 +15,8 @@
 #define STEP_SIZE 500
 
 // Setter Functions
-void set_step_goal(uint16_t steps);
-void set_current_steps(uint16_t steps);
+void set_step_goal(int16_t steps);
+void set_current_steps(int16_t steps);
 
 //Getter Functions
 uint16_t get_step_goal(void);
