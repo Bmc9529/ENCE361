@@ -23,7 +23,7 @@ static uint8_t buzzer_timer = 0;
 
 static uint32_t set_goal_ticks = 0;
 
-static uint16_t test_ticks = 27; //set to 26 so user can immediatly be quick about pressing it
+static uint16_t test_ticks = 40; //set to 40 so user can immediatly be quick about pressing it
 
 
 static uint8_t usart_toggle = 0;
