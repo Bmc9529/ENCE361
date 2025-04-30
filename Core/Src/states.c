@@ -6,10 +6,8 @@
  */
 
 #include "states.h"
-#include <stdint.h>  
 #include <stdio.h>
 #include <string.h> // For strcmp
-#include <stdbool.h> // for exiting set goal
 #include "steps.h" //For printing the data to the screen
 #include "usart.h" //For USART comminication 
 #include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
@@ -17,16 +15,7 @@
 #include "print.h" // For line length and max lines
 //#include "screen.h"
 
-
-// State definition
-typedef enum {
-    STATE_CURRENT_STEPS,
-    STATE_GOAL_PROGRESS,
-    STATE_DISTANCE_TRAVELLED,
-    NUM_STATES,
-	SET_GOAL,
-	TEST
-} state_t;
+#define TEST_MODE_MULTIPLIER 2
 
 // State names 
 const char* state_names[NUM_STATES] = {
@@ -47,7 +36,7 @@ static print_info_t state_info[NUM_STATES] = {
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
-static set_goal_check = false;
+static bool set_goal_check = false;
 void start_set_goal_check(void) {
 	if (current_state == STATE_GOAL_PROGRESS) {
 		set_goal_check = true;
@@ -123,10 +112,35 @@ void toggle_test_state(void) {
 	}
 }
 
+void test_task_execute(void) {
+	uint8_t up_pct = up_percentage();
+	uint8_t down_pct = down_percentage();
+	int16_t increment_value = 0;
+
+	if (up_pct) {
+		increment_value = up_pct*TEST_MODE_MULTIPLIER;
+	} else if (down_pct) {
+		increment_value = -1*down_pct*TEST_MODE_MULTIPLIER;
+	}
+
+	if (increment_value) {
+		if ((get_current_steps() + increment_value) <= get_step_goal()) {
+			increment_step(increment_value, true);
+		}
+		else {
+			set_current_steps(get_step_goal());
+		}
+	}
+}
+
 // -------------------------------------------------------------------------
 
 
 // ------------------------- NORMAL STATE OPERATION ---------------------
+state_t get_current_state(void) {
+	return current_state;
+}
+
 void change_state_forward(void) {
 	// moves the state up the list of states
     current_state = (current_state + 1) % NUM_STATES;
@@ -163,9 +177,9 @@ void change_unit(void) {
 // -------------------------------------------------------------------------
 
 // -------------------------- STEP INCREMENT -------------------------------
-void increment_step(void) {
-	if (current_state < NUM_STATES) {
-		set_current_steps(get_current_steps() + 80);
+void increment_step(int16_t incrementation, bool override) {
+	if (current_state < NUM_STATES || override) {
+		set_current_steps(get_current_steps() + incrementation);
 	}
 }
 
@@ -173,6 +187,7 @@ void increment_step(void) {
 static bool changed_state_right = false;
 static bool changed_state_left = false;
 static bool changed_unit = false;
+static uint8_t test_delay = 0;
 
 void state_task_execute(void) {
 	// changes the states depending on which way the joystick has been moved
@@ -206,15 +221,21 @@ void state_task_execute(void) {
 		} else {
 			changed_unit = false;
 		}
+	} else if (current_state == TEST) {
+		if (test_delay > 1) {
+			test_delay = 0;
+			test_task_execute();
+		}
+		test_delay++;
 	}
 
 }
 
 // -------------------------------------------------------------------------
 
-static char x_buffer[LINE_BUF * MAX_LINES] = {0};
 
 // ----------------------------WRITING TO SCREEN------------------------------------
+static char x_buffer[LINE_BUF * MAX_LINES] = {0};
 print_lines_t parse_current_state(void) {
 	if (current_state < NUM_STATES) {
 		// do maths for when the distance travelled is in kms

@@ -39,7 +39,7 @@ void button_task_execute(void) {
 //	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 // ###################################################################################################
 
-	if (buzzer_timer > 32) {
+	if (buzzer_timer > 50) {
 		buzzer_stop();
 	}
 	buzzer_timer += 1;
@@ -50,7 +50,7 @@ void button_task_execute(void) {
 	switch (buttons_checkButton(UP)) {
 		case PUSHED:
 			buzzer_timer = 0;
-			increment_step();
+			increment_step(80, false);
 			break;
 
 		case RELEASED:
@@ -65,9 +65,9 @@ void button_task_execute(void) {
 
 		//must be able to enter at any time no matter what
 		case PUSHED:
-			if (test_ticks < 27){
+			if (test_ticks < 40){
 				toggle_test_state();
-				test_ticks = 27; // to avoid double pressing straight out
+				test_ticks = 40; // to avoid double pressing straight out
 			} else {
 				test_ticks = 0;
 			}
