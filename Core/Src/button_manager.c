@@ -65,9 +65,9 @@ void button_task_execute(void) {
 
 		//must be able to enter at any time no matter what
 		case PUSHED:
-			if (test_ticks < 60){
+			if (test_ticks < 40){
 				toggle_test_state();
-				test_ticks = 60; // to avoid double pressing straight out
+				test_ticks = 40; // to avoid double pressing straight out
 			} else {
 				test_ticks = 0;
 			}
