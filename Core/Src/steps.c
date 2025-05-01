@@ -5,7 +5,6 @@
  *      Author: bmc200
  */
 
-#include "buzzer.h" //Controls the buzzer
 #include "steps.h"
 
 // default values
@@ -28,7 +27,6 @@ void set_current_steps(int16_t steps) {
 		current_steps = 0;
 	} else if (steps >= step_goal) {
 		current_steps = steps;
-		buzzer_execute();
 	} else {
 		current_steps = steps;
 	}

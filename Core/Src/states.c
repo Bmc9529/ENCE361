@@ -13,6 +13,7 @@
 #include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
 #include "pot_manager.h" // to set the new goal from the potentiometer
 #include "print.h" // For line length and max lines
+#include "buzzer.h"
 //#include "screen.h"
 
 #define TEST_MODE_MULTIPLIER 2
@@ -33,6 +34,10 @@ static print_info_t state_info[NUM_STATES] = {
     {"Goal Progress", get_current_percentage, "%"},
     {"Current Distance", get_current_m, "km"}
 };
+
+static bool goal_reached = false;
+static bool count_buzzer = false;
+static uint8_t buzzer_timer = 0;
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
@@ -86,6 +91,7 @@ void exit_save_set_goal(void) {
 			set_step_goal(percentage_to_steps(get_pot_percentage()));
 		}
 		bool_set_goal = true;
+		goal_reached = false;
 	}
 }
 void exit_set_goal(void) {
@@ -183,6 +189,25 @@ void increment_step(int16_t incrementation, bool override) {
 	}
 }
 
+// --------------------------- BUZZER CHECKING ------------------------------
+void check_goal(void) {
+	if (get_current_steps() < get_step_goal()) {
+		goal_reached = false;
+	} else {
+		if (!goal_reached) {
+			buzzer_execute();
+			count_buzzer = true;
+			buzzer_timer = 0;
+		}
+		goal_reached = true;
+
+
+	}
+}
+
+
+// --------------------------------------------------------------------------
+
 //--------------------------- JOYSTICK INPUTS -------------------------------
 static bool changed_state_right = false;
 static bool changed_state_left = false;
@@ -192,6 +217,16 @@ static uint8_t test_delay = 0;
 void state_task_execute(void) {
 	// changes the states depending on which way the joystick has been moved
 	if (current_state < NUM_STATES) {
+
+		check_goal();
+		if (goal_reached && count_buzzer) {
+			buzzer_timer += 1;
+		}
+		if (buzzer_timer > 5) {
+			buzzer_stop();
+			count_buzzer = false;
+		}
+
 		if (right_percentage() > 74) {
 			if (!changed_state_right) {
 				changed_state_right = true;
