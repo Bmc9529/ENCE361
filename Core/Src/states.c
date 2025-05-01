@@ -132,8 +132,9 @@ void test_task_execute(void) {
 	if (increment_value) {
 		if ((get_current_steps() + increment_value) <= get_step_goal()) {
 			increment_step(increment_value, true);
-		}
-		else {
+		} else if ((get_current_steps() + increment_value) <= get_current_steps()) {
+			increment_step(increment_value, true);
+		} else if (get_current_steps() < get_step_goal() && (get_current_steps() + increment_value) > get_step_goal()){
 			set_current_steps(get_step_goal());
 		}
 	}
