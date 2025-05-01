@@ -9,7 +9,7 @@
 #include "gpio.h" // Uses HAL_GetTick() for timing pressing
 #include "steps.h" // For incrementing the steps (set_current_steps/get_current_steps)
 #include "states.h" // For entering and exiting set_goal states
-
+#include <stdbool.h>
 // ######## TESTING INCLUDES ##############
 #include "usart.h" // For sending UART packages for testing data.
 // ########################################
@@ -19,8 +19,10 @@ void button_task_init(void){
 }
 
 static uint32_t set_goal_ticks = 0;
+static bool start_goal_timer = false;
 
 static uint16_t test_ticks = 40; //set to 40 so user can immediatly be quick about pressing it
+
 
 
 static uint8_t usart_toggle = 0;
@@ -77,22 +79,28 @@ void button_task_execute(void) {
 		case PUSHED:
 			//ENTER GOAL SET STATE
 			start_set_goal_check();
+			start_goal_timer = true;
 			set_goal_ticks = HAL_GetTick();
 			break;
 
 		case RELEASED:
 			// CHECK WHETHER BUTTON HAS BEEN HELD FOR >1s THEN UPDATE GOAL
-			if (HAL_GetTick() >= set_goal_ticks + 1000 ){
-				enter_set_goal();
-				//update the goal to the potentiometer value
-				exit_save_set_goal();
-			} else {
+			if (start_goal_timer && HAL_GetTick() < set_goal_ticks + 1000) {
 				exit_set_goal();
 			}
+			start_goal_timer = false;
 			break;
 
 		case NO_CHANGE:
 			break;
+	}
+	if (start_goal_timer) {
+		if (HAL_GetTick() >= set_goal_ticks + 1000 ){
+			enter_set_goal();
+			exit_save_set_goal();
+			start_goal_timer = false;
+
+		}
 	}
 
 	//------------------------UNUSED BUTTONS--------------------------------
