@@ -18,7 +18,7 @@
 
 
 typedef struct {
-    const char* lines[MAX_LINES][LINE_BUF];  // Array of strings (null-terminated char arrays)
+    char lines[MAX_LINES][LINE_BUF];  // Array of strings (null-terminated char arrays)
     uint8_t num_lines;    // Number of lines
 } print_lines_t;
 

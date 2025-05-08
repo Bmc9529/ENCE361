@@ -11,6 +11,8 @@
 #include "adc_manager.h" //ADC task
 #include "screen.h" //Screen task
 #include "states.h" //States task
+#include "acceleration_manager.h"
+
 
 // Set base ticks
 #define TICK_FREQUENCY_HZ 1000
@@ -41,6 +43,7 @@ static uint32_t stateTaskNextRun = 0;
 void tasks_init(){
 	button_task_init();
 	screen_task_init();
+	accelerometer_init();
 
 	// sets teh next run ticks value
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
@@ -58,6 +61,7 @@ void pacer_execute(void){
 	}
 
 	if (ticks > buttonTaskNextRun) {
+		read_accelerometer();
 		button_task_execute();
 		buttonTaskNextRun += BUTTON_TASK_PERIOD_TICKS;
 	}
