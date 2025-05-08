@@ -12,6 +12,7 @@
 #include "screen.h" //Screen task
 #include "states.h" //States task
 #include "acceleration_manager.h"
+#include "filter.h"
 
 
 // Set base ticks
@@ -44,6 +45,7 @@ void tasks_init(){
 	button_task_init();
 	screen_task_init();
 	accelerometer_init();
+	init_filter();
 
 	// sets teh next run ticks value
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;

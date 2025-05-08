@@ -16,6 +16,7 @@
 #include "button_manager.h" // Needed for get_usart_toggle()
 #include "adc_manager.h" // Needed to get raw positions for usart transmission
 #include "acceleration_manager.h" // for testing if the accelerometer is sending data
+#include "filter.h"
 // ############################
 
 
@@ -45,7 +46,7 @@ void screen_task_execute(void){
 	// ########### Testing stuff ###########
 	if (get_usart_toggle()){
 		char x_buffer[40] = {0};
-		snprintf(x_buffer, sizeof(x_buffer), "X: %d, Z: %d, Y: %d\r\n", get_x_acc(), get_z_acc(), get_y_acc());
+		snprintf(x_buffer, sizeof(x_buffer), "X: %d, Z: %d, Y: %d\r\n", filter_buffer(X_ACC, get_x_acc()), filter_buffer(Z_ACC, get_z_acc()), filter_buffer(Y_ACC, get_y_acc()));
 		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 
 //		char y_buffer[11] = {0};
