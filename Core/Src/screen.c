@@ -11,14 +11,6 @@
 #include "states.h" // For parsing current state to get lines to print
 #include "print.h" // For print lines and line len/buff definitions
 
-// ###### Testing stuff #######
-#include "usart.h" // Needed for usart toggle to send data
-#include "button_manager.h" // Needed for get_usart_toggle()
-#include "adc_manager.h" // Needed to get raw positions for usart transmission
-#include "acceleration_manager.h" // for testing if the accelerometer is sending data
-#include "filter.h"
-// ############################
-
 
 void screen_task_init(void){
 	ssd1306_Init();
@@ -42,17 +34,5 @@ void screen_task_execute(void){
 		}
 	}
 	ssd1306_UpdateScreen();
-
-	// ########### Testing stuff ###########
-	if (get_usart_toggle()){
-		char x_buffer[40] = {0};
-		snprintf(x_buffer, sizeof(x_buffer), "X: %d, Z: %d, Y: %d\r\n", filter_buffer(X_ACC, get_x_acc()), filter_buffer(Z_ACC, get_z_acc()), filter_buffer(Y_ACC, get_y_acc()));
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-
-//		char y_buffer[11] = {0};
-//		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", get_joystick_y_pos());
-//		HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
-	}
-	// ####################################
 }
 

@@ -6,6 +6,7 @@
  */
 
 #include "steps.h"
+#include "filter.h"
 
 // default values
 static int16_t step_goal = 1000;

@@ -7,6 +7,10 @@
 #include "acceleration_manager.h"
 #include "imu_lsm6ds.h"
 
+#define X_BIAS -276
+#define Y_BIAS 145
+#define Z_BIAS 74
+
 static int16_t x_acc = 0;
 static int16_t z_acc = 0;
 static int16_t y_acc = 0;
@@ -30,11 +34,11 @@ void read_accelerometer(void) {
 }
 
 int16_t get_x_acc(void) {
-	return x_acc;
+	return x_acc - X_BIAS;
 }
 int16_t get_z_acc(void) {
-	return z_acc;
+	return z_acc - Z_BIAS;
 }
 int16_t get_y_acc(void) {
-	return y_acc;
+	return y_acc - Y_BIAS;
 }
