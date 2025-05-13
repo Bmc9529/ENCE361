@@ -46,5 +46,5 @@ int16_t get_average(acc_buffer_t filter_address) {
 }
 
 uint32_t get_mag(void) {
-	return get_average(X_ACC)*get_average(X_ACC) + get_average(Y_ACC)*get_average(Y_ACC) + get_average(Z_ACC)*get_average(Z_ACC);
+	return (uint32_t)get_average(X_ACC)*get_average(X_ACC) + (uint32_t)get_average(Y_ACC)*get_average(Y_ACC) + (uint32_t)get_average(Z_ACC)*get_average(Z_ACC);
 }

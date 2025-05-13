@@ -19,4 +19,6 @@ int16_t get_x_acc(void);
 int16_t get_y_acc(void);
 int16_t get_z_acc(void);
 
+uint32_t get_raw_mag(void);
+
 #endif /* INC_ACCELERATION_MANAGER_H_ */

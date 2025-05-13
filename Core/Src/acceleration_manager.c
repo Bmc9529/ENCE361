@@ -42,3 +42,7 @@ int16_t get_z_acc(void) {
 int16_t get_y_acc(void) {
 	return y_acc - Y_BIAS;
 }
+
+uint32_t get_raw_mag(void) {
+	return (uint32_t)get_x_acc()*get_x_acc() + (uint32_t)get_y_acc()*get_y_acc() + (uint32_t)get_z_acc()*get_z_acc();
+}
