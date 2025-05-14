@@ -17,7 +17,7 @@ typedef enum{
 	NUM_ACC
 } acc_buffer_t;
 
-#define FILTER_SIZE 5  // Number of past values to average
+#define FILTER_SIZE 30  // Number of past values to average
 #if FILTER_SIZE < 2
 #error "FILTER_SIZE must be at least 2"
 #endif

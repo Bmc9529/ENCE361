@@ -25,8 +25,8 @@
 #define ADC_TASK_FREQUENCY_HZ 25
 #define SCREEN_TASK_FREQUENCY_HZ 6
 #define STATE_TASK_FREQUENCY_HZ 10
-#define FILTER_TASK_FREQUENCY_HZ 40
-#define UART_TASK_FREQUENCY_HZ 40
+#define FILTER_TASK_FREQUENCY_HZ 200
+#define UART_TASK_FREQUENCY_HZ 200
 
 // Calculate number of ticks for each task
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
@@ -102,9 +102,11 @@ void pacer_execute(void){
 			snprintf(x_buffer, sizeof(x_buffer), "M: %10lu\r\n", get_mag());
 			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 
-	//		char y_buffer[11] = {0};
-	//		snprintf(y_buffer, sizeof(y_buffer), "Y: %4u\r\n", get_joystick_y_pos());
-	//		HAL_UART_Transmit(&huart2,(const uint8_t *)y_buffer,sizeof(y_buffer),1000);
+//			char x_buffer[32] = {0};
+//			snprintf(x_buffer, sizeof(x_buffer), "X: %5d, Y: %5d, Z: %5d\r\n", get_average(X_ACC), get_average(Y_ACC), get_average(Z_ACC));
+//			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+
+
 		}
 		// #################################
 		uartTaskNextRun += UART_TASK_PERIOD_TICKS;
