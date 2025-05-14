@@ -26,7 +26,7 @@
 #define SCREEN_TASK_FREQUENCY_HZ 6
 #define STATE_TASK_FREQUENCY_HZ 10
 #define FILTER_TASK_FREQUENCY_HZ 40
-#define UART_TASK_FREQUENCY_HZ 20
+#define UART_TASK_FREQUENCY_HZ 40
 
 // Calculate number of ticks for each task
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
@@ -79,7 +79,6 @@ void pacer_execute(void){
 	}
 
 	if (ticks > buttonTaskNextRun) {
-		read_accelerometer();
 		button_task_execute();
 		buttonTaskNextRun += BUTTON_TASK_PERIOD_TICKS;
 	}
@@ -90,6 +89,7 @@ void pacer_execute(void){
 	}
 
 	if (ticks > filterTaskNextRun) {
+		read_accelerometer();
 		MA_update_filter(X_ACC, get_x_acc());
 		MA_update_filter(Y_ACC, get_y_acc());
 		MA_update_filter(Z_ACC, get_z_acc());
@@ -98,8 +98,8 @@ void pacer_execute(void){
 	if (ticks > uartTaskNextRun) {
 		// #################### TESTING STUFF
 		if (get_usart_toggle()){
-			char x_buffer[55] = {0};
-			snprintf(x_buffer, sizeof(x_buffer), "X: %6d, Z: %6d, Y: %6d, M: %10lu\r\n", get_average(X_ACC), get_average(Z_ACC), get_average(Y_ACC), get_mag());
+			char x_buffer[16]] = {0};
+			snprintf(x_buffer, sizeof(x_buffer), "M: %10lu\r\n", get_mag());
 			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 
 	//		char y_buffer[11] = {0};
