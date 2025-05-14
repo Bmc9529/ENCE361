@@ -98,7 +98,7 @@ void pacer_execute(void){
 	if (ticks > uartTaskNextRun) {
 		// #################### TESTING STUFF
 		if (get_usart_toggle()){
-			char x_buffer[16]] = {0};
+			char x_buffer[16] = {0};
 			snprintf(x_buffer, sizeof(x_buffer), "M: %10lu\r\n", get_mag());
 			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 

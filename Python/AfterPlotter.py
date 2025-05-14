@@ -11,7 +11,7 @@ BAUD_RATE = 115200
 ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=1)
 
 # Initialize plot
-plt.ion()  # Turn on interactive mode
+plt.ioff()  # Turn on interactive mode
 fig, ax = plt.subplots()
 line, = ax.plot([], [], 'b-', label='Mag (M)', markersize=3)
 ax.set_xlabel('Sample Index (N)')
@@ -45,8 +45,22 @@ print("Waiting for first packet (5 second timeout)...")
 
 #exports graphed data and raw data t to a png file.
 def save_plot():
-    fig.savefig('magnitude_plot.png')
-    print("Plot saved as 'magnitude_plot.png'")
+    filename = str(input("Enter the filename to save the plot (without extension): "))
+    # add the saving of the list of magnitudes to a file
+    with open(f'Data/{filename}.txt', 'w') as f:
+        for mag in magnitudes:
+            f.write(f"{mag}\n")
+
+    # Save the plot as a PNG file
+    fig.savefig(f'Data/{filename}.png', dpi=1000)
+    print("saved")
+
+def stats(values):
+    start = int(input("Enter the start index: "))
+    end = int(input("Enter the end index: "))
+    mean_value = np.mean(values[start:end])
+    variance_value = np.std(values[start:end])
+    print(f"Mean magnitude between indices: {mean_value:.2f}, Variance: {variance_value:.2f}")
 
 # Main loop to read serial data
 first_packet = True
@@ -99,4 +113,9 @@ while True:
 ser.close()
 plt.show(block=True)  # Keep the plot window open
 
+stats(magnitudes)
+
 save_plot()
+
+
+
