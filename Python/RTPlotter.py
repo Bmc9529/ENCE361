@@ -4,7 +4,7 @@ import time
 import numpy as np
 
 # Serial port setup
-SERIAL_PORT = 'COM44'  # Update this based on your system
+SERIAL_PORT = 'COM5'  # Update this based on your system
 BAUD_RATE = 115200  # Make sure this matches the STM32's baud rate
 
 # Create a serial connection
