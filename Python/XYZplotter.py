@@ -61,12 +61,12 @@ def save_plot():
     filename = str(input("Enter the filename to save the plot (without extension): "))
     if filename.strip() != "":
         # Save the raw data
-        with open(f'Data/{filename}.txt', 'w') as f:
+        with open(f'Test/{filename}.txt', 'w') as f:
             for x, y, z in zip(x_values, y_values, z_values):
                 f.write(f"{x},{y},{z}\n")
         
         # Save the plot
-        fig.savefig(f'Data/{filename}.png', dpi=1000)
+        fig.savefig(f'Test/{filename}.png', dpi=1000)
         print("saved")
 
 print("Recording data...")

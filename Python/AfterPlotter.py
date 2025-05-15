@@ -48,12 +48,12 @@ def save_plot():
     filename = str(input("Enter the filename to save the plot (without extension): "))
     if filename.strip() != "":
         # add the saving of the list of magnitudes to a file
-        with open(f'Data/{filename}.txt', 'w') as f:
+        with open(f'Test/{filename}.txt', 'w') as f:
             for mag in magnitudes:
                 f.write(f"{mag}\n")
 
         # Save the plot as a PNG file
-        fig.savefig(f'Data/{filename}.png', dpi=1000)
+        fig.savefig(f'Test/{filename}.png', dpi=1000)
         print("saved")
 
 def stats(values):
@@ -120,6 +120,3 @@ plt.show(block=True)  # Keep the plot window open
 stats(magnitudes)
 
 save_plot()
-
-
-

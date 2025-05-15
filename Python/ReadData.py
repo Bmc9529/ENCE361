@@ -5,7 +5,7 @@ def plot_magnitude_data(filename):
     # Read magnitudes from file
     magnitudes = []
     try:
-        with open(f'Data/{filename}', 'r') as file:
+        with open(f'{filename}', 'r') as file:
             for line in file:
                 try:
                     mag = np.sqrt(float(line.strip()))
