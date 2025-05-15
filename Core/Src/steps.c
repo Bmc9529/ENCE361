@@ -8,9 +8,30 @@
 #include "steps.h"
 #include "filter.h"
 
+//#include "usart.h"
+#include <stdio.h>
+
+#define STEP_VAR_THRESHOLD 12000000
+#define STEP_THRESHOLD 310000000
+#define COOLDOWN 60
+
+#define OUTPUT_BUFFER 10
+typedef struct {
+	uint32_t buffer[OUTPUT_BUFFER]; // Store past values
+    uint8_t index;
+    uint64_t sum;
+    // Current position in buffer
+} Outputs;
+
 // default values
 static int16_t step_goal = 1000;
 static int16_t current_steps = 0;
+
+static Outputs ouputs = {0};
+static uint32_t mean_mag = 0;
+static uint64_t step_var = 0;
+static uint32_t previous_mag = 0;
+static uint32_t sample_num = 0;
 
 // Setter Functions
 void set_step_goal(int16_t steps) {
@@ -29,6 +50,35 @@ void set_current_steps(int16_t steps) {
 	} else {
 		current_steps = steps;
 	}
+}
+
+
+void check_for_step(void) {
+	uint32_t current_mag = get_mag();
+
+	if (current_mag > STEP_THRESHOLD && previous_mag < STEP_THRESHOLD && step_var > STEP_VAR_THRESHOLD) {
+		if (sample_num > COOLDOWN) {
+			current_steps++;
+		}
+		sample_num = 0;
+	}
+	sample_num++;
+
+	ouputs.sum -= ouputs.buffer[ouputs.index];
+	ouputs.buffer[ouputs.index] = current_mag;
+	ouputs.sum += current_mag;
+	ouputs.index = (ouputs.index + 1) % OUTPUT_BUFFER;
+	mean_mag = ouputs.sum/OUTPUT_BUFFER;
+
+	step_var = 0;
+	for (uint8_t i=0; i<OUTPUT_BUFFER; i++) {
+		step_var += (ouputs.buffer[i] - mean_mag) * (ouputs.buffer[i] - mean_mag);
+	}
+	previous_mag = current_mag;
+//	char x_buffer[16] = {0};
+//	snprintf(x_buffer, sizeof(x_buffer), "M: %10lu\r\n", step_var);
+//	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+
 }
 
 

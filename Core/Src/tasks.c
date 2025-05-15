@@ -13,6 +13,7 @@
 #include "states.h" //States task
 #include "acceleration_manager.h"
 #include "filter.h"
+#include "steps.h"
 
 
 // Set base ticks
@@ -26,7 +27,7 @@
 #define SCREEN_TASK_FREQUENCY_HZ 6
 #define STATE_TASK_FREQUENCY_HZ 10
 #define FILTER_TASK_FREQUENCY_HZ 200
-#define UART_TASK_FREQUENCY_HZ 1
+//#define UART_TASK_FREQUENCY_HZ 200
 
 // Calculate number of ticks for each task
 #define BLINKY_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLINKY_TASK_FREQUENCY_HZ)
@@ -35,7 +36,7 @@
 #define SCREEN_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/SCREEN_TASK_FREQUENCY_HZ)
 #define STATE_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_TASK_FREQUENCY_HZ)
 #define FILTER_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/FILTER_TASK_FREQUENCY_HZ)
-#define UART_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/UART_TASK_FREQUENCY_HZ)
+//#define UART_TASK_PERIOD_TICKS (TICK_FREQUENCY_HZ/UART_TASK_FREQUENCY_HZ)
 
 // Set tick counters
 static uint32_t blinkyTaskNextRun = 0;
@@ -44,7 +45,7 @@ static uint32_t adcTaskNextRun = 0;
 static uint32_t screenTaskNextRun = 0;
 static uint32_t stateTaskNextRun = 0;
 static uint32_t filterTaskNextRun = 0;
-static uint32_t uartTaskNextRun = 0;
+//static uint32_t uartTaskNextRun = 0;
 
 // task initialisation 
 void tasks_init(){
@@ -53,22 +54,18 @@ void tasks_init(){
 	accelerometer_init();
 	init_filter();
 
-	// sets teh next run ticks value
+	// sets the next run ticks value
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
 	buttonTaskNextRun = HAL_GetTick() + BUTTON_TASK_PERIOD_TICKS;
 	adcTaskNextRun = HAL_GetTick() + ADC_TASK_PERIOD_TICKS;
 	screenTaskNextRun = HAL_GetTick() + SCREEN_TASK_PERIOD_TICKS;
 	stateTaskNextRun = HAL_GetTick() + STATE_TASK_PERIOD_TICKS;
 	filterTaskNextRun = HAL_GetTick() + FILTER_TASK_PERIOD_TICKS;
-	uartTaskNextRun = HAL_GetTick() + UART_TASK_PERIOD_TICKS;
+//	uartTaskNextRun = HAL_GetTick() + UART_TASK_PERIOD_TICKS;
 }
 
 // ###### Testing stuff #######
-#include "usart.h" // Needed for usart toggle to send data
-#include "button_manager.h" // Needed for get_usart_toggle()
-#include "adc_manager.h" // Needed to get raw positions for usart transmission
-#include "acceleration_manager.h" // for testing if the accelerometer is sending data
-#include "filter.h"
+//#include "usart.h" // Needed for usart toggle to send data
 // ############################
 
 void pacer_execute(void){
@@ -93,24 +90,27 @@ void pacer_execute(void){
 		MA_update_filter(X_ACC, get_x_acc());
 		MA_update_filter(Y_ACC, get_y_acc());
 		MA_update_filter(Z_ACC, get_z_acc());
+		if (ticks > 2000) {
+			check_for_step();
+		}
 		filterTaskNextRun += FILTER_TASK_PERIOD_TICKS;
 	}
-	if (ticks > uartTaskNextRun) {
-		// #################### TESTING STUFF
-		if (get_usart_toggle()){
-			char x_buffer[16] = {0};
-			snprintf(x_buffer, sizeof(x_buffer), "M: %10lu\r\n", get_mag());
-			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-
-//			char x_buffer[32] = {0};
-//			snprintf(x_buffer, sizeof(x_buffer), "X: %5d, Y: %5d, Z: %5d\r\n", get_average(X_ACC), get_average(Y_ACC), get_average(Z_ACC));
+//	if (ticks > uartTaskNextRun) {
+//		// #################### TESTING STUFF
+//		if (get_usart_toggle()){
+//			char x_buffer[30] = {0};
+//			snprintf(x_buffer, sizeof(x_buffer), "M: %10lu\r\n", get_mag());
 //			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-
-
-		}
-		// #################################
-		uartTaskNextRun += UART_TASK_PERIOD_TICKS;
-	}
+//
+////			char x_buffer[32] = {0};
+////			snprintf(x_buffer, sizeof(x_buffer), "X: %5d, Y: %5d, Z: %5d\r\n", get_x_acc(), get_y_acc(), get_z_acc());
+////			HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+//
+//
+//		}
+//		// #################################
+//		uartTaskNextRun += UART_TASK_PERIOD_TICKS;
+//	}
 
 	if (ticks > screenTaskNextRun) {
 		screen_task_execute();
