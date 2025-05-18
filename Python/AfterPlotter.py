@@ -69,6 +69,39 @@ def stats(values):
     except:
         pass
 
+def edge_timing_stats(values, upper_threshold=4900, lower_threshold=3300, sample_rate_hz=200):
+    sample_period_sec = 1 / sample_rate_hz
+    rising_found = False
+    rising_index = None
+    times_between_edges = []
+
+    for i in range(1, len(values)):
+        prev = values[i - 1]
+        curr = values[i]
+
+        if not rising_found and curr >= upper_threshold and prev < upper_threshold:
+            rising_index = i
+            rising_found = True
+
+        elif rising_found and curr <= lower_threshold and prev > lower_threshold:
+            falling_index = i
+            time_diff = (falling_index - rising_index) * sample_period_sec
+            times_between_edges.append(time_diff)
+            rising_found = False  # Reset
+
+    if times_between_edges:
+        min_time = min(times_between_edges)
+        max_time = max(times_between_edges)
+        avg_time = sum(times_between_edges) / len(times_between_edges)
+
+        print("\n--- Rising-Falling Edge Timing Stats ---")
+        print(f"Total valid pairs: {len(times_between_edges)}")
+        print(f"Min time between edges: {min_time:.3f} s")
+        print(f"Max time between edges: {max_time:.3f} s")
+        print(f"Average time between edges: {avg_time:.3f} s")
+    else:
+        print("\nNo valid rising-falling edge pairs detected.")
+
 # Main loop to read serial data
 first_packet = True
 while True:
@@ -109,6 +142,7 @@ while True:
                 print(f"Average sampling frequency: {avg_frequency:.2f} Hz")
             
             # Final plot update
+            edge_timing_stats(magnitudes)
             update_plot()
             break
 
@@ -116,10 +150,14 @@ while True:
         print(f"Error: {e}")
         break
 
+
+
+
 # Clean up
 ser.close()
 plt.show(block=True)  # Keep the plot window open
 
+# Add this call at the end after stats and before save_plot()
 stats(magnitudes)
 
 save_plot()
