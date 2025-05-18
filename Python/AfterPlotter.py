@@ -62,6 +62,9 @@ def stats(values):
         end = int(input("Enter the end index: "))
         mean_value = np.mean(values[start:end])
         variance_value = np.std(values[start:end])
+        max_val = np.max(values[start:end])
+        min_val = np.min(values[start:end])
+        print(f"Max value between indices: {max_val:.2f}, Min value: {min_val:.2f}")
         print(f"Mean magnitude between indices: {mean_value:.2f}, Variance: {variance_value:.2f}")
     except:
         pass
