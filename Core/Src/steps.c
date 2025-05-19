@@ -13,10 +13,10 @@
 #include <stdio.h>
 #include "button_manager.h"
 
-#define STEP_PEAK_THRESHOLD 4900
-// willing to do 4800
-#define STEP_TROUGH_THRESHOLD 3300
-//willing to do 3600
+#define STEP_PEAK_THRESHOLD 4750
+// willing to do 4800 - 4900
+#define STEP_TROUGH_THRESHOLD 3600
+//willing to do 3600 - 3300
 //#define SITTING_HIP_AVG 4150 // Likely not used but just in case someone was curious
 
 // Min period between steps, pacer running at 200Hz so 250ms, elite runners are 330ms
