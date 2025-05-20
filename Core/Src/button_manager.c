@@ -116,16 +116,17 @@ void button_task_execute(void) {
 //		}
 //
 //
-//	switch (buttons_checkButton(RIGHT)) {
-//			case PUSHED:
-//				break;
-//
-//			case RELEASED:
-//				break;
-//
-//			case NO_CHANGE:
-//				break;
-//		}
+	switch (buttons_checkButton(RIGHT)) {
+			case PUSHED:
+				usart_toggle = !usart_toggle;
+				break;
+
+			case RELEASED:
+				break;
+
+			case NO_CHANGE:
+				break;
+		}
 }
 
 

@@ -1,0 +1,24 @@
+/*
+ * acceleration_manager.h
+ *
+ *  Created on: May 8, 2025
+ *      Author: bmc200
+ */
+
+#ifndef INC_ACCELERATION_MANAGER_H_
+#define INC_ACCELERATION_MANAGER_H_
+
+#include <stdint.h>
+
+
+void accelerometer_init(void);
+
+void read_accelerometer(void);
+
+int16_t get_x_acc(void);
+int16_t get_y_acc(void);
+int16_t get_z_acc(void);
+
+uint32_t get_raw_mag(void);
+
+#endif /* INC_ACCELERATION_MANAGER_H_ */

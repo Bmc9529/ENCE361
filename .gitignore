@@ -1,4 +1,7 @@
 Debug/
 .settings/
+.vs/
+.Data/
+.Old_Data/
 *.bak
 *.launch

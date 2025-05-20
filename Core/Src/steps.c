@@ -6,10 +6,30 @@
  */
 
 #include "steps.h"
+#include "filter.h"
+#include <stdbool.h>
+
+#include "usart.h"
+#include <stdio.h>
+#include "button_manager.h"
+
+#define STEP_PEAK_THRESHOLD 4750
+// willing to do 4800 - 4900
+#define STEP_TROUGH_THRESHOLD 3600
+//willing to do 3600 - 3300
+//#define SITTING_HIP_AVG 4150 // Likely not used but just in case someone was curious
+
+// Min period between steps, pacer running at 200Hz so 250ms, elite runners are 330ms
+#define COOLDOWN 30
+#define MAX_PERIOD 110
 
 // default values
 static int16_t step_goal = 1000;
 static int16_t current_steps = 0;
+
+static uint32_t previous_mag = 0;
+static uint32_t num_ticks = 0;
+static bool count_ticks = false;
 
 // Setter Functions
 void set_step_goal(int16_t steps) {
@@ -27,6 +47,37 @@ void set_current_steps(int16_t steps) {
 		current_steps = 0;
 	} else {
 		current_steps = steps;
+	}
+}
+
+
+void check_for_step(void) {
+	uint32_t current_mag = get_mag();
+
+	if (current_mag >= STEP_PEAK_THRESHOLD) {
+		count_ticks = true;
+	}
+	if (count_ticks) {
+		num_ticks++;
+		if (num_ticks > MAX_PERIOD) {
+			count_ticks = false;
+			num_ticks = 0;
+		}
+	}
+
+	if (current_mag <= STEP_TROUGH_THRESHOLD && previous_mag > STEP_TROUGH_THRESHOLD) {
+		if (num_ticks > COOLDOWN) {
+			current_steps++;
+		}
+		num_ticks = 0;
+		count_ticks = false;
+	}
+
+	previous_mag = current_mag;
+	if (get_usart_toggle()) {
+		char x_buffer[16] = {0};
+		snprintf(x_buffer, sizeof(x_buffer), "M: %lu\r\n", current_mag);
+		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 	}
 }
 
