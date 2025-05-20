@@ -14,13 +14,15 @@
 #include "usart.h" // For sending UART packages for testing data.
 // ########################################
 
+// initializes the buttons
 void button_task_init(void){
 	buttons_init();
 }
 
+// tick counter for the joystick press
 static uint32_t set_goal_ticks = 0;
+// bool to determine whether entering or exiting the set goal state
 static bool start_goal_timer = false;
-
 static uint16_t test_ticks = 40; //set to 40 so user can immediatly be quick about pressing it
 
 
