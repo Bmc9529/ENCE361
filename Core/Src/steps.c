@@ -8,10 +8,12 @@
 #include "steps.h"
 #include "filter.h"
 #include <stdbool.h>
+#include "rgb.h"
+#include "pwm.h"
 
-#include "usart.h"
-#include <stdio.h>
-#include "button_manager.h"
+//#include "usart.h"
+//#include <stdio.h>
+//#include "button_manager.h"
 
 #define STEP_PEAK_THRESHOLD 4750
 // willing to do 4800 - 4900
@@ -50,6 +52,34 @@ void set_current_steps(int16_t steps) {
 	}
 }
 
+void step_led_control(void) {
+	// checks if its less than zero as this is an area where negative values would cause undefined issues.
+	uint16_t percentage = (get_current_percentage() < 0) ? 0 : get_current_percentage();
+	if (percentage < 25) {
+		pwm_setDutyCycle(&htim2, TIM_CHANNEL_3, percentage * 4);
+	} else {
+		pwm_setDutyCycle(&htim2, TIM_CHANNEL_3, 100);
+	}
+
+	if (percentage >= 50) {
+		rgb_led_on(RGB_LEFT);
+	} else {
+		rgb_led_off(RGB_LEFT);
+	}
+
+	if (percentage >= 75) {
+		rgb_led_on(RGB_RIGHT);
+	} else {
+		rgb_led_off(RGB_RIGHT);
+	}
+
+	if (percentage >= 100) {
+		rgb_led_on(RGB_DOWN);
+	} else {
+		rgb_led_off(RGB_DOWN);
+	}
+
+}
 
 void check_for_step(void) {
 	uint32_t current_mag = get_mag();
@@ -74,11 +104,11 @@ void check_for_step(void) {
 	}
 
 	previous_mag = current_mag;
-	if (get_usart_toggle()) {
-		char x_buffer[16] = {0};
-		snprintf(x_buffer, sizeof(x_buffer), "M: %lu\r\n", current_mag);
-		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-	}
+//	if (get_usart_toggle()) {
+//		char x_buffer[16] = {0};
+//		snprintf(x_buffer, sizeof(x_buffer), "M: %lu\r\n", current_mag);
+//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+//	}
 }
 
 
@@ -92,7 +122,8 @@ int16_t get_current_steps(void) {
 }
 
 int16_t get_current_percentage(void) {
-	return (current_steps * 100)/step_goal;
+	if (step_goal == 0) return 0;  // prevent division by zero
+	return (current_steps * 100) / step_goal;;
 }
 
 // converts yards into meters

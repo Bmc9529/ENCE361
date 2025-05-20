@@ -14,6 +14,7 @@
 #include "acceleration_manager.h"
 #include "filter.h"
 #include "steps.h"
+#include "rgb.h"
 
 
 // Set base ticks
@@ -53,6 +54,7 @@ void tasks_init(){
 	screen_task_init();
 	accelerometer_init();
 	init_filter();
+	rgb_colour_all_on();
 
 	// sets the next run ticks value
 	blinkyTaskNextRun = HAL_GetTick() + BLINKY_TASK_PERIOD_TICKS;
@@ -72,6 +74,7 @@ void pacer_execute(void){
 	uint32_t ticks = HAL_GetTick();
 	if(ticks > blinkyTaskNextRun) {
 		blinky_task_execute();
+		step_led_control();
 		blinkyTaskNextRun += BLINKY_TASK_PERIOD_TICKS;
 	}
 

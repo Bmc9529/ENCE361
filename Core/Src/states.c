@@ -284,6 +284,10 @@ print_lines_t parse_current_state(void) {
 			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 
 		// otherwise just return the line as normal
+		} else if (current_state == STATE_GOAL_PROGRESS) {
+			memset(x_buffer, 0, sizeof(x_buffer));
+			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s of %-5d", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit, get_step_goal());
+			return parse_lines(x_buffer);
 		} else {
 			memset(x_buffer, 0, sizeof(x_buffer));
 			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);

@@ -17,6 +17,7 @@
 // Setter Functions
 void set_step_goal(int16_t steps);
 void set_current_steps(int16_t steps);
+void step_led_control(void);
 void check_for_step(void);
 
 //Getter Functions
