@@ -22,24 +22,24 @@ typedef enum {
 	TEST
 } state_t;
 
-state_t get_current_state(void);
 
-void start_set_goal_check(void);
-void enter_set_goal(void);
-void exit_save_set_goal(void);
-void exit_set_goal(void);
+void start_set_goal_check(void); //checks if in goal progress state
+void enter_set_goal(void); //enter set goal state
+void exit_save_set_goal(void); //saves the goal 
+void exit_set_goal(void); // doesn't save the goal 
 
-void toggle_test_state(void);
+void toggle_test_state(void); // enters the test state
 
-void change_state_forward(void);
-void change_state_backward(void);
-void change_unit(void);
+state_t get_current_state(void); //getter for the current state
+void change_state_forward(void); //moves forward through the state enum
+void change_state_backward(void); //moves backward through the state enum
+void change_unit(void); //changes the unit displayed
 
-void increment_step(int16_t incrementation, bool override);
+void increment_step(int16_t incrementation, bool override); //increments the step count
 
-void state_task_execute(void);
+void state_task_execute(void); // changes the state
 
-print_lines_t parse_current_state(void);
+print_lines_t parse_current_state(void); //display the current state on the screen
 
 
 

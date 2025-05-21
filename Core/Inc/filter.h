@@ -10,6 +10,7 @@
 
 #include <stdint.h>
 
+// enum to store the axes of the accelerometer and the number of axes
 typedef enum{
 	X_ACC,
 	Y_ACC,
@@ -29,10 +30,10 @@ typedef struct {
 } AveragingFilter;
 
 
-void init_filter(void);
-int16_t AR_update_filter(acc_buffer_t filter_address, int16_t value);
-void MA_update_filter(acc_buffer_t filter_address, int16_t value);
-int16_t get_average(acc_buffer_t filter_address);
-uint32_t get_mag(void);
+void init_filter(void); //initializes the filter
+int16_t AR_update_filter(acc_buffer_t filter_address, int16_t value); //Auto-regressive filter
+void MA_update_filter(acc_buffer_t filter_address, int16_t value); //Moving average filter
+int16_t get_average(acc_buffer_t filter_address); // getter function to return the average
+uint32_t get_mag(void); // getter function to return the magnitude of the accelerometer data
 
 #endif /* STARTUP_FILTER_H_ */

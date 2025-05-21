@@ -16,7 +16,7 @@
 #include "buzzer.h"
 //#include "screen.h"
 
-#define TEST_MODE_MULTIPLIER 2
+#define TEST_MODE_MULTIPLIER 2 //to increase the speed of the steps changing in the test state
 
 // State names 
 const char* state_names[NUM_STATES] = {
@@ -35,14 +35,15 @@ static print_info_t state_info[NUM_STATES] = {
     {"Current Distance", get_current_m, "km"}
 };
 
-static bool goal_reached = false;
-static bool count_buzzer = false;
-static uint8_t buzzer_timer = 0;
+static bool goal_reached = false; //to run buzzer
+static bool count_buzzer = false; // enable ticks for the buzzer to be counted
+static uint8_t buzzer_timer = 0; //ticks for buzzer to turn off
 // ------------------------------------------------------------------------
 
 // ----------------------- SET GOAL ---------------------------------------
-static bool set_goal_check = false;
+static bool set_goal_check = false; //toggle for 
 void start_set_goal_check(void) {
+	// checks if the joystick is in the goal progress state
 	if (current_state == STATE_GOAL_PROGRESS) {
 		set_goal_check = true;
 	} else {
@@ -88,7 +89,7 @@ void exit_save_set_goal(void) {
 	if (current_state == SET_GOAL) {
 		if (bool_set_goal) {
 			current_state = STATE_GOAL_PROGRESS;
-			set_step_goal(percentage_to_steps(get_pot_percentage()));
+			set_step_goal(percentage_to_steps(get_pot_percentage())); //set the new goal
 		}
 		bool_set_goal = true;
 		goal_reached = false;
@@ -108,6 +109,7 @@ void exit_set_goal(void) {
 // ------------------------ TEST STATE -------------------------------
 static state_t previous_state = STATE_CURRENT_STEPS;
 void toggle_test_state(void) {
+	// enters the test state after the button has been double pressed
 	if (current_state != SET_GOAL) {
 		if (current_state != TEST) {
 			previous_state = current_state;
@@ -119,16 +121,18 @@ void toggle_test_state(void) {
 }
 
 void test_task_execute(void) {
+	// increments the step count by the amount of joystick movement
 	uint8_t up_pct = up_percentage();
 	uint8_t down_pct = down_percentage();
 	int16_t increment_value = 0;
 
+	
 	if (up_pct) {
 		increment_value = up_pct*TEST_MODE_MULTIPLIER;
 	} else if (down_pct) {
 		increment_value = -1*down_pct*TEST_MODE_MULTIPLIER;
 	}
-
+	// check if the increment value is valid and within the goal otherwise set steps to the step goal
 	if (increment_value) {
 		if ((get_current_steps() + increment_value) <= get_step_goal()) {
 			increment_step(increment_value, true);
@@ -145,6 +149,7 @@ void test_task_execute(void) {
 
 // ------------------------- NORMAL STATE OPERATION ---------------------
 state_t get_current_state(void) {
+	// getter function for the current state
 	return current_state;
 }
 
@@ -185,6 +190,7 @@ void change_unit(void) {
 
 // -------------------------- STEP INCREMENT -------------------------------
 void increment_step(int16_t incrementation, bool override) {
+	// increments the step count by the amount of joystick movement with an override to prevent steps increasing in test mode
 	if (current_state < NUM_STATES || override) {
 		set_current_steps(get_current_steps() + incrementation);
 	}
@@ -192,9 +198,11 @@ void increment_step(int16_t incrementation, bool override) {
 
 // --------------------------- BUZZER CHECKING ------------------------------
 void check_goal(void) {
+	// cheks if the goal has been reached and if so, plays the buzzer
 	if (get_current_steps() < get_step_goal()) {
 		goal_reached = false;
 	} else {
+		// so it only plays the buzzer once when the goal is reached
 		if (!goal_reached) {
 			buzzer_execute();
 			count_buzzer = true;
@@ -210,9 +218,11 @@ void check_goal(void) {
 // --------------------------------------------------------------------------
 
 //--------------------------- JOYSTICK INPUTS -------------------------------
+// bools to prevent multiple state changes at once
 static bool changed_state_right = false;
 static bool changed_state_left = false;
 static bool changed_unit = false;
+
 static uint8_t test_delay = 0;
 
 void state_task_execute(void) {
@@ -273,6 +283,7 @@ void state_task_execute(void) {
 // ----------------------------WRITING TO SCREEN------------------------------------
 static char x_buffer[LINE_BUF * MAX_LINES] = {0};
 print_lines_t parse_current_state(void) {
+	// to write the current data to the screen
 	if (current_state < NUM_STATES) {
 		// do maths for when the distance travelled is in kms
 		if (current_state == STATE_DISTANCE_TRAVELLED && strcmp(state_info[current_state].unit, "km") == 0) {
@@ -292,7 +303,7 @@ print_lines_t parse_current_state(void) {
 			memset(x_buffer, 0, sizeof(x_buffer));
 			snprintf(x_buffer, sizeof(x_buffer), "%s:\n%u %s", state_info[current_state].title, state_info[current_state].get_value(), state_info[current_state].unit);
 			return parse_lines(x_buffer);
-			//		HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
+			// HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
 		}
 
 	} else if (current_state == SET_GOAL){

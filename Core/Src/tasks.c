@@ -71,6 +71,7 @@ void tasks_init(){
 // ############################
 
 void pacer_execute(void){
+	// runs all the tasks at their set frequencies
 	uint32_t ticks = HAL_GetTick();
 	if(ticks > blinkyTaskNextRun) {
 		blinky_task_execute();

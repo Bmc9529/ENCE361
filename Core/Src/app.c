@@ -7,12 +7,10 @@
 #include "app.h" // includes the app header file
 #include "tasks.h" // for pacer execute
 
-// run main code
 void app_main(void){
-	// initialise tasks
+	// initialise tasks and run main loop
 	tasks_init();
 	while (1){
-		// run pacer code
 		pacer_execute();
 	}
 }

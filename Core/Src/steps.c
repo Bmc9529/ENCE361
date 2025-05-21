@@ -35,6 +35,7 @@ static bool count_ticks = false;
 
 // Setter Functions
 void set_step_goal(int16_t steps) {
+	// sets the step goal to the value from the potentiometer	
 	if (steps < MIN_GOAL) {
 		step_goal = MIN_GOAL;
 	} else if (steps > MAX_GOAL) {
@@ -43,8 +44,8 @@ void set_step_goal(int16_t steps) {
 		step_goal = steps;
 	}
 }
-// Handling for setting current steps and running buzzer
 void set_current_steps(int16_t steps) {
+	// Handling for setting current steps
 	if (steps < 0) {
 		current_steps = 0;
 	} else {
@@ -82,11 +83,15 @@ void step_led_control(void) {
 }
 
 void check_for_step(void) {
+	// checks if the step has been taken
 	uint32_t current_mag = get_mag();
 
+	// checks if the magnitude is above the threshold
 	if (current_mag >= STEP_PEAK_THRESHOLD) {
 		count_ticks = true;
 	}
+	
+	// eliminates false positives by ignoring steps longer than 1s
 	if (count_ticks) {
 		num_ticks++;
 		if (num_ticks > MAX_PERIOD) {
@@ -95,6 +100,7 @@ void check_for_step(void) {
 		}
 	}
 
+	// checks if that there is a peak and a trough after 0.2s to eliminate false positives
 	if (current_mag <= STEP_TROUGH_THRESHOLD && previous_mag > STEP_TROUGH_THRESHOLD) {
 		if (num_ticks > COOLDOWN) {
 			current_steps++;
@@ -114,19 +120,23 @@ void check_for_step(void) {
 
 //Getter Functions
 int16_t get_step_goal(void) {
+	// getter function for the step goal
 	return step_goal;
 }
 
 int16_t get_current_steps(void) {
+	// getter function for the current steps
 	return current_steps;
 }
 
 int16_t get_current_percentage(void) {
+	// getter function for the current percentage
 	if (step_goal == 0) return 0;  // prevent division by zero
 	return (current_steps * 100) / step_goal;;
 }
 
 // converts yards into meters
 int16_t get_current_m(void) {
+	// getter function for the current distance travelled
 	return (current_steps * 1143 + 625) / 1250;
 }

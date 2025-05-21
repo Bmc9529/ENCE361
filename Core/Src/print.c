@@ -6,7 +6,9 @@
  */
 #include "print.h"
 
+
 print_lines_t parse_lines(char* buffer) {
+    // parses a buffer of text into lines to display on the screen
     print_lines_t result = { .num_lines = 0 };
     char* line_start = buffer;
 

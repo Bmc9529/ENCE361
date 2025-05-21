@@ -11,6 +11,7 @@
 
 #include <stdint.h> // For uint8_t
 
+// returns the percentage of joystick movement in each direction
 uint8_t left_percentage(void);
 uint8_t right_percentage(void);
 uint8_t up_percentage(void);

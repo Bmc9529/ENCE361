@@ -8,6 +8,7 @@
 #ifndef INC_LD1_BLINKER_H_
 #define INC_LD1_BLINKER_H_
 
+// run blinky task
 void blinky_task_execute(void);
 
 
