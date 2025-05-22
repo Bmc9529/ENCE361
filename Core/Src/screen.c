@@ -18,6 +18,7 @@ void screen_task_init(void){
 	ssd1306_SetCursor(0,0); // sets the position of top left pixel for drawing
 }
 
+// Runs at 6Hz
 void screen_task_execute(void){
 	// display 
 	char write_buffer[LINE_BUF] = {0}; // What gets written to the screen

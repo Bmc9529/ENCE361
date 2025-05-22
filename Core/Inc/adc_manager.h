@@ -7,7 +7,7 @@
 
 #ifndef INC_ADC_MANAGER_H_
 #define INC_ADC_MANAGER_H_
-#include "stdint.h" // For uint16_t
+#include <stdint.h> // For uint16_t
 
 // run the ADC to get the values
 void adc_task_execute(void);

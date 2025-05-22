@@ -23,13 +23,13 @@ void accelerometer_init(void) {
 	imu_lsm6ds_write_byte(CTRL1_XL, CTRL1_XL_HIGH_PERFORMANCE);
 }
 
-
+// Runs at 200Hz
 void read_accelerometer(void) {
 	// Reads the accelerometer data from the IMU
-	// as the accelerometer is 16 bits, we need to read two bytes for each axis
+	// as the accelerometer is 16 bits, we need to read two bytes for each axis and shift them into an int16_t
 	uint8_t acc_x_low = imu_lsm6ds_read_byte(OUTX_L_XL);
 	uint8_t acc_x_high = imu_lsm6ds_read_byte(OUTX_H_XL);
-	// bit shifts the high byte to the left by 8 bits and combines it with the low byte then casts it to a uint16_t
+	// bit shifts the high byte to combine it with the low byte, then casts bit pattern to uint16_t before storing it as int16_t
 	x_acc = (uint16_t)(acc_x_high << 8) | acc_x_low;
 	
 	// reads the y axis data
@@ -46,7 +46,6 @@ void read_accelerometer(void) {
 int16_t get_x_acc(void) {
 	// getter function for x data from the accelerometer and adds a constant to counteract the x bias
 	return x_acc + X_BIAS;
-	
 }
 
 

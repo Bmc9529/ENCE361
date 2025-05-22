@@ -14,6 +14,5 @@
 void button_task_init(void);
 
 void button_task_execute(void);
-uint8_t get_usart_toggle(void);
 
 #endif /* INC_BUTTON_MANAGER_H_ */

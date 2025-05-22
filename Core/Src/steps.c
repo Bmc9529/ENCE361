@@ -11,9 +11,6 @@
 #include "rgb.h"
 #include "pwm.h"
 
-//#include "usart.h"
-//#include <stdio.h>
-//#include "button_manager.h"
 
 #define STEP_PEAK_THRESHOLD 4750
 // willing to do 4800 - 4900
@@ -82,6 +79,7 @@ void step_led_control(void) {
 
 }
 
+// Runs at 200Hz
 void check_for_step(void) {
 	// checks if the step has been taken
 	uint32_t current_mag = get_mag();

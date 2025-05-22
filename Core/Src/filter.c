@@ -8,6 +8,17 @@
 #include "acceleration_manager.h" //for getting the accelerometer data
 #include <string.h> // For memset()
 
+#define FILTER_SIZE 30  // Number of past values to average
+#if FILTER_SIZE < 2
+#error "FILTER_SIZE must be at least 2"
+#endif
+
+typedef struct {
+	int16_t buffer[FILTER_SIZE]; // Store past values
+    uint8_t index;             // Current position in buffer
+    int32_t sum;
+} AveragingFilter;
+
 // creates an array of averaging filter structs for each axis
 static AveragingFilter filters[NUM_ACC];
 
@@ -20,20 +31,7 @@ void init_filter(void) {
 	}
 }
 
-
-int16_t AR_update_filter(acc_buffer_t filter_address, int16_t value) {
-	// Auto-regressive filter 
-	uint8_t prev_index = filters[filter_address].index; 
-	filters[filter_address].index++; 
-	// overflow check
-	if (filters[filter_address].index >= FILTER_SIZE) {
-		filters[filter_address].index = 0;
-	}
-	// use a=0.9 for the filter equation
-	filters[filter_address].buffer[filters[filter_address].index] = 90*filters[filter_address].buffer[prev_index]/100 + 10*value/100;
-	return filters[filter_address].buffer[filters[filter_address].index]; 
-}
-
+// Runs at 200Hz
 void MA_update_filter(acc_buffer_t filter_address, int16_t value) {
 	// Moving average filter 
 	// Subtract the oldest sample from the sum
@@ -48,11 +46,11 @@ void MA_update_filter(acc_buffer_t filter_address, int16_t value) {
 }
 
 int16_t get_average(acc_buffer_t filter_address) {
-	// returns average 
+	// returns average of specified filter
 	return (int16_t)((filters[filter_address].sum + FILTER_SIZE/2) / FILTER_SIZE);
 }
 
 uint32_t get_mag(void) {
-	// returns the magitude of the accelerometer data and bitshifts it 16 bits to the right
+	// returns the magitude of the accelerometer data and bitshifts it 16 bits to the right to prevent overflow
 	return ((uint32_t)get_average(X_ACC)*get_average(X_ACC) + (uint32_t)get_average(Y_ACC)*get_average(Y_ACC) + (uint32_t)get_average(Z_ACC)*get_average(Z_ACC)) >> 16;
 }

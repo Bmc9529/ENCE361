@@ -10,42 +10,25 @@
 #include "steps.h" // For incrementing the steps (set_current_steps/get_current_steps)
 #include "states.h" // For entering and exiting set_goal states
 #include <stdbool.h>
-// ######## TESTING INCLUDES ##############
-#include "usart.h" // For sending UART packages for testing data.
-// ########################################
+
+static uint32_t set_goal_ticks = 0; // tick counter for the joystick press
+static bool start_goal_timer = false; // bool to determine whether entering or exiting the set goal state
+static uint16_t test_ticks = 40; //Prevents user cant immediatly enter test mode by pressing button on startup
 
 // initializes the buttons
 void button_task_init(void){
 	buttons_init();
 }
 
-static uint32_t set_goal_ticks = 0; // tick counter for the joystick press
-static bool start_goal_timer = false; // bool to determine whether entering or exiting the set goal state
-static uint16_t test_ticks = 40; //set to 40 so user can immediatly be quick about pressing it
-
-
-// #################### TESTING VARIABLES #####################
-static uint8_t usart_toggle = 0;
-uint8_t get_usart_toggle(void){
-	return usart_toggle;
-}
-
-
+// Runs at 100Hz
 void button_task_execute(void) {
-//	####################################### THIS IS FOR TESTING UNCOMMENT OR DELTE IF NOT NEEDED #####
-//	char x_buffer[30] = {0};
-//	snprintf(x_buffer, sizeof(x_buffer), "Something\r\n");
-//	HAL_UART_Transmit(&huart2,(const uint8_t *)x_buffer,sizeof(x_buffer),1000);
-// ###################################################################################################
-
-
-	test_ticks += 1; //tick counter for double press
-	// checks if any of the buttons have been pressed
+	test_ticks += 1; //tick counter for double press to enter test mode
+	
 	buttons_update();
+	// Buttons use switch case, as subsequent calls to buttons_checkButton() will change the state of the button
 	switch (buttons_checkButton(UP)) {
 		// up button increments the step goal by 80
 		case PUSHED:
-			
 			increment_step(80, false);
 			break;
 
@@ -97,26 +80,12 @@ void button_task_execute(void) {
 	if (start_goal_timer) {
 		// check joystick held for over a second
 		if (HAL_GetTick() >= set_goal_ticks + 1000 ){
-			enter_wset_goal(); 
+			enter_set_goal(); 
 			exit_save_set_goal();
 			start_goal_timer = false; //exited set goal state
 
 		}
 	}
-
-	switch (buttons_checkButton(RIGHT)) {
-		// USART toggle
-			case PUSHED:
-				// usart toggle
-				usart_toggle = !usart_toggle;
-				break;
-
-			case RELEASED:
-				break;
-
-			case NO_CHANGE:
-				break;
-		}
 }
 
 

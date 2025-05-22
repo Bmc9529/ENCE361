@@ -9,22 +9,22 @@
 #include "gpio.h" //for main include
 #include "adc.h" //  for using the ADC
 
-// store the ADC values required using an enum
+// Enum used to index the raw_adc array with human readable names
 enum adc_values {
 	POT_POS,
 	Y_POS,
 	X_POS
 };
 
-static uint16_t raw_adc[3]; // buffer for the ADC values to be stored in
+static uint16_t raw_adc[3]; // buffer for the ADC values to be stored in, filled using DMA
 
-
+// Runs at 25Hz
 void adc_task_execute(void) {
-	// runs the ADC to get the values
+	// Tells the DMA to send data from the ADC to the raw_adc array
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t*)raw_adc, 3);
 }
 
-// needs this for the interrupt service routine to work
+// Function for the ADC to call, needs to be defined but doesnt need to be used.
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
 }
 

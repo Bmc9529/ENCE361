@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "tasks.h": "c",
+        "button_manager.h": "c",
+        "rgb.h": "c",
+        "filter.h": "c"
+    }
+}

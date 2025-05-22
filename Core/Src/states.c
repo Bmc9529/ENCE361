@@ -12,9 +12,7 @@
 #include "usart.h" //For USART comminication 
 #include "joystick_manager.h" //To work out which direction the joystick has been moved to change the state
 #include "pot_manager.h" // to set the new goal from the potentiometer
-#include "print.h" // For line length and max lines
 #include "buzzer.h"
-//#include "screen.h"
 
 #define TEST_MODE_MULTIPLIER 2 //to increase the speed of the steps changing in the test state
 
@@ -202,14 +200,15 @@ void check_goal(void) {
 	if (get_current_steps() < get_step_goal()) {
 		goal_reached = false;
 	} else {
-		// so it only plays the buzzer once when the goal is reached
-		if (!goal_reached) {
-			buzzer_execute();
-			count_buzzer = true;
-			buzzer_timer = 0;
+		if (current_state < NUM_STATES) {
+			// so it only plays the buzzer once when the goal is reached
+			if (!goal_reached) {
+				buzzer_execute();
+				count_buzzer = true;
+				buzzer_timer = 0;
+			}
+			goal_reached = true;
 		}
-		goal_reached = true;
-
 
 	}
 }
@@ -225,6 +224,7 @@ static bool changed_unit = false;
 
 static uint8_t test_delay = 0;
 
+// runs at 10Hz
 void state_task_execute(void) {
 	// changes the states depending on which way the joystick has been moved
 	if (current_state < NUM_STATES) {
