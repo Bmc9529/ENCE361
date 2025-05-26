@@ -36,6 +36,8 @@ def update_plot():
     ax.set_title('Magnitude Plot')
     ax.set_xlim(0, len(samples))
     ax.set_ylim(0, max(magnitudes) * 1.1 if magnitudes else 1)
+    ax.axhline(y=4750, linewidth=0.75, linestyle='--', color='orange', label="Step Peak Threshold")  # y=2 is just an example
+    ax.axhline(y=3600, linewidth=0.75, linestyle='--', color='purple', label = "Step Trough Threshold")  # y=2 is just an example
     ax.legend()
     plt.draw()
     plt.pause(0.001)
@@ -127,7 +129,7 @@ while True:
                 except ValueError:
                     pass
 
-        # Check for timeout and plot
+        # Check for timeout and plot    
         current_time = time.time()
         timeout = 5 if first_packet else 1
         if current_time - last_received_time > timeout:

@@ -99,7 +99,7 @@ while True:
                 last_received_time = time.time()
                 first_packet = False
 
-                if sample_count % 10 == 0:
+                if sample_count % 100 == 0:
                     print(f"Sample {len(samples)} - M: {mag}, R: {ref}")
 
             except ValueError:
